@@ -4845,7 +4845,7 @@ Source: https://docs.pyinfra.com/en/latest/operations/flatpak.html
 
 Manage flatpak packages. See https://www.flatpak.org/
 
-### `flatpak.packages(packages: 'str | list[str] | None' = None, remote: 'str | None' = None, present: 'bool' = True, user: 'bool' = False)`
+### `flatpak.packages(packages: 'str | list[str] | None' = None, remote: 'str | None' = None, present: 'bool' = True, user: 'bool' = False, purge: 'bool' = False)`
 
 Install/remove a flatpak package
 
@@ -4853,6 +4853,7 @@ Install/remove a flatpak package
 + remote: Source from which to install the application or runtime
 + present: whether the package should be installed
 + user: use the current user's installation instead of Flatpak's default
++ purge: delete application data when removing and only applies when present=False
 
 **Examples:**
 
@@ -4890,6 +4891,7 @@ flatpak.packages(
     name="Remove vlc",
     packages="org.videolan.VLC",
     present=False,
+    purge=True,
 )
 ```
 
