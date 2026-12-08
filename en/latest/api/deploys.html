@@ -1369,7 +1369,7 @@
 
 <h1 id="packaging-deploys">Packaging Deploys<a class="headerlink" href="#packaging-deploys" title="Permanent link">&para;</a></h1>
 <p>Operations in pyinfra execute low-level system tools (filesystem, systemd, package manager, etc). A <strong>deploy</strong> is a higher level abstraction, combining one or more operations together to setup and configure something (docker, certbot, nginx, etc).</p>
-<p>Deploys are usually defined by the user (see <a href="../using-operations">Using Operations</a>). It is also possible to package deploys as Python modules making them reusable and shareable via <a href="https://pypi.org/">pypi</a>. These can then be imported into your own deploy code and utilised.</p>
+<p>Deploys are usually defined by the user (see <a href="../using-operations.html">Using Operations</a>). It is also possible to package deploys as Python modules making them reusable and shareable via <a href="https://pypi.org/">pypi</a>. These can then be imported into your own deploy code and utilised.</p>
 <p>Packaging a deploy essentially requires two changes from the usual deploy code:</p>
 <ul>
 <li>Wrap everything in a function decorated with <code>@deploy(NAME)</code></li>
@@ -1390,13 +1390,13 @@
 </span></code></pre></div>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://github.com/Fizzadar/pyinfra-docker"><code>pyinfra-docker</code></a> is a basic, no argument deploy that simply installs Docker</li>
+<li><a href="https://github.com/pyinfra-dev/pyinfra-docker"><code>pyinfra-docker</code></a> is a basic, no argument deploy that simply installs Docker</li>
 <li><a href="https://github.com/grantstephens/pyinfra-prometheus"><code>pyinfra-prometheus</code></a> is a more complex package containing multiple deploys that can be used to install Prometheus instances and various exporter services</li>
 </ul>
 <h2 id="global-arguments">Global Arguments<a class="headerlink" href="#global-arguments" title="Permanent link">&para;</a></h2>
-<p>Deploys accept the same <a href="../arguments">global arguments as operations</a> and they apply to every operation call within that deploy. Taking the above example:</p>
+<p>Deploys accept the same <a href="../arguments.html">global arguments as operations</a> and they apply to every operation call within that deploy. Taking the above example:</p>
 <div class="language-py highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">packaged_deploy</span><span class="w"> </span><span class="kn">import</span> <span class="n">install_mariadb</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">install_mariadb</span><span class="p">(</span><span class="n">sudo</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">install_mariadb</span><span class="p">(</span><span class="n">_sudo</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="data-in-deploys">Data in Deploys<a class="headerlink" href="#data-in-deploys" title="Permanent link">&para;</a></h2>
 <p>Deploys can define their own set of data defaults. Any user provided host or group data with the same name will take precedent. This enables deploys to provide their own sensible default options and enable end-users to customise this by modifying group/host data.</p>

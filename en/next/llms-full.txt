@@ -47,7 +47,7 @@ Now you can install pyinfra as a tool, or add it to your project's dependencies.
    ```sh
    # install pyinfra
    uv tool install pyinfra
-   
+
    # verify installation
    pyinfra --version
    ```
@@ -57,7 +57,7 @@ Now you can install pyinfra as a tool, or add it to your project's dependencies.
    ```sh
    # add pyinfra to your project dependencies
    uv add pyinfra
-   
+
    # verify installation
    uv run pyinfra --version
    ```
@@ -941,7 +941,7 @@ These variables can then be used in operations:
 from pyinfra import host
 
 git.repo(
-    src="git@github.com:Fizzadar/pyinfra.git",
+    src="git@github.com:pyinfra-dev/pyinfra.git",
     dest=host.data.app_dir,
     user=host.data.app_user,
 )
@@ -1041,7 +1041,7 @@ pyinfra is an extremely powerful tool for ad-hoc execution and management of rem
 
 ## CLI arguments & options
 
-As described in the [getting started page](./getting-started), pyinfra needs an **inventory** and some **operations**. These are used with the CLI as below:
+As described in the [getting started page](./getting-started.md), pyinfra needs an **inventory** and some **operations**. These are used with the CLI as below:
 
 ```sh
 Usage: pyinfra [OPTIONS] INVENTORY OPERATIONS...
@@ -1097,7 +1097,7 @@ pyinfra inventory.py deploy.py --retry 2 --retry-delay 10
 
 ## Inventory
 
-When using pyinfra inventory can be provided directly via the command line or [defined in a file](./inventory-data). Both support the full range of [connectors](./connectors) and multiple hosts. Some CLI examples:
+When using pyinfra inventory can be provided directly via the command line or [defined in a file](./inventory-data.md). Both support the full range of [connectors](./connectors.md) and multiple hosts. Some CLI examples:
 
 ```sh
 # Load inventory hosts from a file
@@ -1649,7 +1649,7 @@ Source: https://docs.pyinfra.com/en/latest/api/deploys.html
 
 Operations in pyinfra execute low-level system tools (filesystem, systemd, package manager, etc). A **deploy** is a higher level abstraction, combining one or more operations together to setup and configure something (docker, certbot, nginx, etc).
 
-Deploys are usually defined by the user (see [Using Operations](../using-operations)). It is also possible to package deploys as Python modules making them reusable and shareable via [pypi](https://pypi.org/). These can then be imported into your own deploy code and utilised.
+Deploys are usually defined by the user (see [Using Operations](../using-operations.md)). It is also possible to package deploys as Python modules making them reusable and shareable via [pypi](https://pypi.org/). These can then be imported into your own deploy code and utilised.
 
 Packaging a deploy essentially requires two changes from the usual deploy code:
 
@@ -1676,17 +1676,17 @@ install_mariadb()
 
 ## Examples
 
-+ [`pyinfra-docker`](https://github.com/Fizzadar/pyinfra-docker) is a basic, no argument deploy that simply installs Docker
++ [`pyinfra-docker`](https://github.com/pyinfra-dev/pyinfra-docker) is a basic, no argument deploy that simply installs Docker
 + [`pyinfra-prometheus`](https://github.com/grantstephens/pyinfra-prometheus) is a more complex package containing multiple deploys that can be used to install Prometheus instances and various exporter services
 
 ## Global Arguments
 
-Deploys accept the same [global arguments as operations](../arguments) and they apply to every operation call within that deploy. Taking the above example:
+Deploys accept the same [global arguments as operations](../arguments.md) and they apply to every operation call within that deploy. Taking the above example:
 
 
 ```py
 from packaged_deploy import install_mariadb
-install_mariadb(sudo=True)
+install_mariadb(_sudo=True)
 ```
 
 ## Data in Deploys
@@ -1718,7 +1718,7 @@ Source: https://docs.pyinfra.com/en/latest/api/operations.html
 
 # Writing Operations
 
-[Operations](../operations) are defined as Python functions. They are passed the current deploy state, the target host, and any operation arguments. Operation functions read state from the host, compare it to the arguments, and yield commands.
+[Operations](../operations.md) are defined as Python functions. They are passed the current deploy state, the target host, and any operation arguments. Operation functions read state from the host, compare it to the arguments, and yield commands.
 
 ## Input: arguments
 
@@ -1810,7 +1810,7 @@ Source: https://docs.pyinfra.com/en/latest/api/facts.html
 
 # Writing Facts
 
-[Facts](../facts) are written as Python classes. They provide a ``command`` (as either a string or method)
+[Facts](../facts.md) are written as Python classes. They provide a ``command`` (as either a string or method)
 and a ``process`` function. The command is executed on the target host and the output
 passed (as a ``list`` of lines) to the ``process`` handler to generate fact data. Facts can output anything, normally a ``list`` or ``dict``.
 
@@ -2015,7 +2015,7 @@ Source: https://docs.pyinfra.com/en/latest/api/connectors.html
 
 # Writing Connectors
 
-[Connectors](../connectors) enable pyinfra to directly integrate with other tools and systems. Connectors are written as Python classes.
+[Connectors](../connectors.md) enable pyinfra to directly integrate with other tools and systems. Connectors are written as Python classes.
 
 Connectors come in three variations:
 
@@ -2145,7 +2145,7 @@ class MyConnector(BaseConnector):
 
 ## Where to make changes
 
-Connectors enable pyinfra to expand work done [in its 5 stages](../deploy-process) by providing methods which can be called at
+Connectors enable pyinfra to expand work done [in its 5 stages](../deploy-process.md) by providing methods which can be called at
 appropriate times.
 
 To hook in to the various steps with the methods outlined below.
@@ -2591,10 +2591,10 @@ Third party pull requests help expand pyinfra's functionality and are essential 
 
 ## Guides
 
-+ [How to write operations](api/operations)
-+ [How to write facts](api/facts)
-+ [How to write connectors](api/connectors) - note that new connectors **will not be merged to pyinfra**, instead they should be provided as a separate installable package. PR's that link to these packages in the docs very welcome.
-+ Low level [API reference](api/reference) - this is pyinfra's internal APIs and does not come with the same compatibility guarantees as facts & operations - ie expect breaking changes on non-major versions.
++ [How to write operations](api/operations.md)
++ [How to write facts](api/facts.md)
++ [How to write connectors](api/connectors.md) - note that new connectors **will not be merged to pyinfra**, instead they should be provided as a separate installable package. PR's that link to these packages in the docs very welcome.
++ Low level [API reference](api/reference.md) - this is pyinfra's internal APIs and does not come with the same compatibility guarantees as facts & operations - ie expect breaking changes on non-major versions.
 
 ## Branches
 
@@ -2663,10 +2663,10 @@ scripts/dev-format.sh
 Commit messages should follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
 standard. PRs that follow this will be rebased, PRs that do not will be squashed.
 
-The following scopes are (optionally) allowed: `api`, `cli`, `deps`, `operations`, `facts`, `connectors`. 
+The following scopes are (optionally) allowed: `api`, `cli`, `deps`, `operations`, `facts`, `connectors`.
 With the last three an optional sub-scope can be added, ie `operations.docker` or `facts.apt`.
 
-When creating a PR, the last commit message is typically used as the PR title. When merging PRs, 
+When creating a PR, the last commit message is typically used as the PR title. When merging PRs,
 we typically squash all commits into a single commit, and use the PR title as the commit message.
 For this reason, PR titles are linted to check if they follow our commit message conventions.
 
@@ -2688,8 +2688,8 @@ uv run pytest tests/test_facts.py -k "efibootmgr.EFIBootMGR"
 uv run pytest tests/test_operations.py -k "selinux."
 ```
 
-Tests for facts and operations are written in a declarative manner and use the 
-[pyinfra-testing harness](https://github.com/pyinfra-dev/pyinfra-testing). Review the harness README 
+Tests for facts and operations are written in a declarative manner and use the
+[pyinfra-testing harness](https://github.com/pyinfra-dev/pyinfra-testing). Review the harness README
 to understand how tests for facts and operations are written, and how to add new tests.
 
 The test harness can also be used for writing tests for 3rd party facts and operations.
@@ -2750,17 +2750,17 @@ Need a hand with using pyinfra or have some questions? You can find official pyi
 
 ## I think I've got a bug!
 
-+ Please have a quick scan of the [compatibility page](./compatibility) to see if the issue is referenced there
-+ Check [the issue list](https://github.com/Fizzadar/pyinfra/issues) to see if anyone else has this issue
-+ Submit [a new bug report](https://github.com/Fizzadar/pyinfra/issues/new/choose)
++ Please have a quick scan of the [compatibility page](./compatibility.md) to see if the issue is referenced there
++ Check [the issue list](https://github.com/pyinfra-dev/pyinfra/issues) to see if anyone else has this issue
++ Submit [a new bug report](https://github.com/pyinfra-dev/pyinfra/issues/new/choose)
 
 ## I have an idea!
 
-Please consider [submitting a feature request](https://github.com/Fizzadar/pyinfra/issues/new/choose).
+Please consider [submitting a feature request](https://github.com/pyinfra-dev/pyinfra/issues/new/choose).
 
 ## I'd like to contribute!
 
-Fantastic! Please see [the contributing docs](./contributing).
+Fantastic! Please see [the contributing docs](./contributing.md).
 
 ---
 
@@ -3377,7 +3377,6 @@ Add/remove/update crontab entries.
 + present: whether this cron command should exist
 + user: the user whose crontab to manage
 + cron_name: name the cronjob so future changes to the command will overwrite
-+ modify_cron_name: modify the cron name
 + minute: which minutes to execute the cron
 + hour: which hours to execute the cron
 + month: which months to execute the cron
@@ -3387,9 +3386,9 @@ Add/remove/update crontab entries.
 + interpolate_variables: whether to interpolate variables in `command`
 
 Cron commands:
-    Unless `name` is specified the command is used to identify crontab entries.
+    Unless `cron_name` is specified the command is used to identify crontab entries.
     This means commands must be unique within a given users crontab. If you require
-    multiple identical commands, provide a different name argument for each.
+    multiple identical commands, provide a different `cron_name` for each.
 
 Cron schedule:
     The values for `minute`, `hour`, `month`, `day_of_week`,
@@ -3579,7 +3578,7 @@ dnf.repo(
 Add/remove `.rpm` file packages.
 
 + src: filename or URL of the `.rpm` package
-+ present: whether ore not the package should exist on the system
++ present: whether or not the package should exist on the system
 
 URL sources with `present=False`:
     If the `.rpm` file isn't downloaded, pyinfra can't remove any existing
@@ -5018,7 +5017,7 @@ Clone/pull git repositories.
 ```python
 git.repo(
     name="Clone repo",
-    src="https://github.com/Fizzadar/pyinfra.git",
+    src="https://github.com/pyinfra-dev/pyinfra.git",
     dest="/usr/local/src/pyinfra",
 )
 
@@ -5276,13 +5275,12 @@ Manage launchd services.
 
 ### `launchd.service(service: 'str', running=True, restarted=False, command: 'str | None' = None)`
 
-Manage the state of systemd managed services.
+Manage the state of launchd managed services.
 
 + service: name of the service to manage
 + running: whether the service should be running
 + restarted: whether the service should be restarted
 + command: custom command to pass like: `launchctl <command> <service>`
-+ enabled: whether this service should be enabled/disabled on boot
 
 ---
 
@@ -5887,7 +5885,7 @@ Updates:
 **Example:**
 
 ```python
-postgresql.database(
+postgres.database(
     name="Create the pyinfra_stuff database",
     database="pyinfra_stuff",
     owner="pyinfra",
@@ -5909,10 +5907,10 @@ Dump a PostgreSQL database into a `.sql` file. Requires `pg_dump`.
 **Example:**
 
 ```python
-postgresql.dump(
+postgres.dump(
     name="Dump the pyinfra_stuff database",
     dest="/tmp/pyinfra_stuff.dump",
-    sudo_user="postgres",
+    _sudo_user="postgres",
 )
 ```
 
@@ -5929,10 +5927,10 @@ Load `.sql` file into a database.
 **Example:**
 
 ```python
-postgresql.load(
+postgres.load(
     name="Import the pyinfra_stuff dump into pyinfra_stuff_copy",
     src="/tmp/pyinfra_stuff.dump",
-    sudo_user="postgres",
+    _sudo_user="postgres",
 )
 ```
 
@@ -5961,8 +5959,8 @@ Updates:
 **Example:**
 
 ```python
-from pyinfra.operations import postgresql
-postgresql.role(
+from pyinfra.operations import postgres
+postgres.role(
     name="Create the pyinfra PostgreSQL role",
     role="pyinfra",
     password="somepassword",
@@ -6037,7 +6035,7 @@ puppet.agent()
 # 0=no changes or 2=changes applied
 puppet.agent(
     name="Run the puppet agent",
-    success_exit_codes=[0, 2],
+    _success_exit_codes=[0, 2],
 )
 ```
 
@@ -6192,10 +6190,10 @@ Note: This operation requires root privileges.
 ```python
 from pyinfra.operations import selinux
 selinux.boolean(
-    name='Allow Apache to connect to LDAP server',
     'httpd_can_network_connect',
-    Boolean.ON,
-    persistent=True
+    selinux.Boolean.ON,
+    persistent=True,
+    name='Allow Apache to connect to LDAP server',
 )
 ```
 
@@ -6211,9 +6209,9 @@ Set the SELinux type for the specified path to the specified value.
 
 ```python
 selinux.file_context(
-    name='Allow /foo/bar to be served by the web server',
     '/foo/bar',
-    'httpd_sys_content_t'
+    'httpd_sys_content_t',
+    name='Allow /foo/bar to be served by the web server',
 )
 ```
 
@@ -6234,9 +6232,9 @@ before the related files.
 
 ```python
 selinux.file_context_mapping(
-    name='Allow Apache to serve content from the /web directory',
     r'/web(/.*)?',
-    se_type='httpd_sys_content_t'
+    se_type='httpd_sys_content_t',
+    name='Allow Apache to serve content from the /web directory',
 )
 ```
 
@@ -6256,10 +6254,10 @@ Note: This operation requires root privileges.
 
 ```python
 selinux.port(
-    name='Allow Apache to provide service on port 2222',
-    Protocol.TCP,
+    selinux.Protocol.TCP,
     2222,
     'http_port_t',
+    name='Allow Apache to provide service on port 2222',
 )
 ```
 
@@ -7565,7 +7563,7 @@ yum.repo(
 Add/remove `.rpm` file packages.
 
 + src: filename or URL of the `.rpm` package
-+ present: whether ore not the package should exist on the system
++ present: whether or not the package should exist on the system
 
 URL sources with `present=False`:
     If the `.rpm` file isn't downloaded, pyinfra can't remove any existing
@@ -7750,7 +7748,7 @@ zypper.repo(
 # Create the repository file from baseurl/etc
 zypper.repo(
     name="Install container virtualization repo",
-    src=="Virtualization:containers (openSUSE_Tumbleweed)",
+    src="Virtualization:containers (openSUSE_Tumbleweed)",
     baseurl="https://download.opensuse.org/repositories/Virtualization:/containers/openSUSE_Tumbleweed/",
 )
 ```
@@ -7761,7 +7759,7 @@ zypper.repo(
 Add/remove `.rpm` file packages.
 
 + src: filename or URL of the `.rpm` package
-+ present: whether ore not the package should exist on the system
++ present: whether or not the package should exist on the system
 
 URL sources with `present=False`:
     If the `.rpm` file isn't downloaded, pyinfra can't remove any existing
@@ -8554,7 +8552,7 @@ inode, ie one is a hard link to the other), otherwise `False`.
     host.get_fact(Sha1File, path)
 
 Returns a SHA1 hash of a file. Works with both sha1sum and sha1. Returns
-`None` if the file doest not exist.
+`None` if the file does not exist.
 
 ### `files.Sha256File`
 
@@ -10462,7 +10460,7 @@ Returns a dictionary of users -> details.
     "user_name": {
         "comment": "Full Name",
         "home": "/home/user_name",
-        "shell": "/bin/bash,
+        "shell": "/bin/bash",
         "group": "main_user_group",
         "groups": [
             "other",
