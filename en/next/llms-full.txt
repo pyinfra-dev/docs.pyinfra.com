@@ -5510,6 +5510,8 @@ Add/remove pacman packages.
 + update: run `pacman -Sy` before installing packages
 + upgrade: run `pacman -Su` before installing packages
 
+Removals match installed package names or local groups, not virtual package aliases.
+
 Versions:
     Package versions can be pinned like pacman: `<pkg>=<version>`.
 
@@ -9372,6 +9374,17 @@ Returns a dict of installed and upgradable opkg packages:
 ## Facts: pacman
 
 Source: https://docs.pyinfra.com/en/latest/facts/pacman.html
+
+### `pacman.PacmanInstalledGroups`
+
+    host.get_fact(PacmanInstalledGroups)
+
+Returns installed pacman group members, keyed by group name.
+
+```python
+{"group_name": ["package_name"]}
+```
+
 
 ### `pacman.PacmanPackages`
 
