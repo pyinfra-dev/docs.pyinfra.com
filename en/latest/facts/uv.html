@@ -1295,6 +1295,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#uv-UvPythonVersion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>uv.UvPythonVersion</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#uv-UvToolDir" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1361,6 +1372,7 @@
 <h1 id="uv-facts">uv Facts<a class="headerlink" href="#uv-facts" title="Permanent link">&para;</a></h1>
 <p>Present information provided by <code>uv</code>:
     + available and installed versions of Python
+    + the version of Python a request such as <code>3.13</code> or a path resolves to
     + installed Python packages and their versions
     + where the installed versions of Python are stored
     + where <code>tools are installed</code>
@@ -1431,28 +1443,42 @@ the version(s).</p>
 <p><strong>Example:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">someone</span><span class="o">/.</span><span class="n">local</span><span class="o">/</span><span class="n">share</span><span class="o">/</span><span class="n">uv</span><span class="o">/</span><span class="n">python</span>
 </span></code></pre></div>
+<h2 id="uv-UvPythonVersion"><code>uv.UvPythonVersion</code><a class="headerlink" href="#uv-UvPythonVersion" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">UvPythonVersion</span><span class="p">,</span> <span class="n">request</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Provides the version of the Python interpreter <code>uv</code> resolves a <code>Python request</code>_ to, as a
+<code>(major, minor, micro)</code> tuple, or <code>None</code> when no interpreter matches. Virtual environments
+are skipped unless the request is a path into one.</p>
+<ul>
+<li><strong>request</strong>: a version such as <code>3.13</code>, an executable name or a path. Default: the
+  interpreter uv would use when none is requested</li>
+</ul>
+<p>.. _Python request: <a href="https://docs.astral.sh/uv/concepts/python-versions/#requesting-a-version">https://docs.astral.sh/uv/concepts/python-versions/#requesting-a-version</a></p>
+<p><strong>Example:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</span></code></pre></div>
 <h2 id="uv-UvToolDir"><code>uv.UvToolDir</code><a class="headerlink" href="#uv-UvToolDir" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">UvToolDir</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">UvToolDir</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Provides the directory in which uv installs tools.</p>
 <p><strong>Example:</strong></p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">someone</span><span class="o">/.</span><span class="n">local</span><span class="o">/</span><span class="n">share</span><span class="o">/</span><span class="n">uv</span><span class="o">/</span><span class="n">tools</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">someone</span><span class="o">/.</span><span class="n">local</span><span class="o">/</span><span class="n">share</span><span class="o">/</span><span class="n">uv</span><span class="o">/</span><span class="n">tools</span>
 </span></code></pre></div>
 <h2 id="uv-UvTools"><code>uv.UvTools</code><a class="headerlink" href="#uv-UvTools" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">UvTools</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">UvTools</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Provides the tool(s) currently installed along with their version(s).</p>
 <p><strong>Example:</strong></p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">{</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="s2">"pyinfra"</span><span class="p">:</span> <span class="s2">"3.4.1"</span>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="p">}</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="p">{</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>    <span class="s2">"pyinfra"</span><span class="p">:</span> <span class="s2">"3.4.1"</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="p">}</span>
 </span></code></pre></div>
 <h2 id="uv-UvVersion"><code>uv.UvVersion</code><a class="headerlink" href="#uv-UvVersion" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">UvVersion</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">UvVersion</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Provides the version of uv installed.</p>
 <p><strong>Example:</strong></p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">uv</span> <span class="mf">0.8.5</span> <span class="p">(</span><span class="n">Homebrew</span> <span class="mi">2025</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">05</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">uv</span> <span class="mf">0.8.5</span> <span class="p">(</span><span class="n">Homebrew</span> <span class="mi">2025</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">05</span><span class="p">)</span>
 </span></code></pre></div>
 
 

@@ -5581,9 +5581,9 @@ Install/remove/update pip packages.
 + extra_install_args: additional arguments to the pip install command
 
 Virtualenv:
-    This will be created if it does not exist already. `virtualenv_kwargs`
-    will be passed to `pip.virtualenv` which can be used to control how
-    the env is created.
+    This will be created if it does not exist already, and recreated when its Python no
+    longer matches (see `pip.virtualenv`). `virtualenv_kwargs` will be passed to
+    `pip.virtualenv` which can be used to control how the env is created.
 
 Versions:
     Package versions can be pinned like pip: `<pkg>==<version>`.
@@ -5599,7 +5599,7 @@ pip.packages(
 ```
 
 
-### `pip.venv(path: 'str', python: 'str | None' = None, site_packages=False, always_copy=False, present=True)`
+### `pip.venv(path: 'str', python: 'str | None' = None, site_packages=False, always_copy=False, present=True, on_mismatch: "Literal['warn', 'recreate', 'ignore']" = 'warn')`
 
 Add/remove Python virtualenvs.
 
@@ -5607,6 +5607,8 @@ Add/remove Python virtualenvs.
 + site_packages: give access to the global site-packages
 + always_copy: always copy files rather than symlinking
 + present: whether the virtualenv should exist
++ on_mismatch: what to do with an existing virtualenv whose Python version differs from
+  `python`, see `pip.virtualenv`
 
 **Example:**
 
@@ -5618,7 +5620,7 @@ pip.venv(
 ```
 
 
-### `pip.virtualenv(path: 'str', python: 'str | None' = None, venv=False, site_packages=False, always_copy=False, present=True)`
+### `pip.virtualenv(path: 'str', python: 'str | None' = None, venv=False, site_packages=False, always_copy=False, present=True, on_mismatch: "Literal['warn', 'recreate', 'ignore']" = 'warn')`
 
 Add/remove Python virtualenvs.
 
@@ -5627,6 +5629,16 @@ Add/remove Python virtualenvs.
 + site_packages: give access to the global site-packages
 + always_copy: always copy files rather than symlinking
 + present: whether the virtualenv should exist
++ on_mismatch: what to do with an existing virtualenv whose Python version differs from
+  `python`: `warn` keeps it and logs a warning, `recreate` deletes and recreates it,
+  `ignore` skips the check
+
+Existing virtualenvs:
+    A virtualenv whose interpreter can no longer be executed, typically because the Python
+    it was created from was upgraded or removed, is deleted and created again. When
+    `python` is given its major.minor version is also compared with the interpreter inside
+    the virtualenv, and `on_mismatch` decides what happens when they differ. Set
+    `on_mismatch="ignore"` to skip both checks.
 
 **Example:**
 
@@ -7355,7 +7367,7 @@ Upgrade all `uv` tools.
 
 + extra_args: zero or more additional arguments to `uv`. Default None.
 
-### `uv.venv(path: 'str', *, present: 'bool' = True, python: 'str | None' = None, allow_existing: 'bool' = False, clear_existing: 'bool' = False, link_mode: "Literal['clone', 'copy', 'hardlink', 'symlink'] | None" = None, seed: 'bool' = False, site_packages: 'bool' = False, extra_args: 'str | list[str] | None' = None)`
+### `uv.venv(path: 'str', *, present: 'bool' = True, python: 'str | None' = None, allow_existing: 'bool' = False, clear_existing: 'bool' = False, link_mode: "Literal['clone', 'copy', 'hardlink', 'symlink'] | None" = None, seed: 'bool' = False, site_packages: 'bool' = False, extra_args: 'str | list[str] | None' = None, on_mismatch: "Literal['warn', 'recreate', 'ignore']" = 'warn')`
 
 Add/remove a Python venv in the specified location.
 
@@ -7370,6 +7382,16 @@ Add/remove a Python venv in the specified location.
 + link_mode: method to use when installing seed packages: clone, copy, hardlink or symlink.
   Default is platform-dependent
 + extra_args: zero or more additional arguments to the `'uv`' command
++ on_mismatch: what to do with an existing venv whose Python version differs from
+  `python`: `warn` keeps it and logs a warning, `recreate` deletes and recreates it,
+  `ignore` skips the check. Default warn
+
+Existing venvs:
+    A venv whose interpreter can no longer be executed, typically because the Python it
+    was created from was upgraded or removed, is replaced with `uv venv --clear`. When
+    `python` is given, the major.minor version it resolves to is also compared with the
+    interpreter inside the venv, and `on_mismatch` decides what happens when they differ.
+    Set `on_mismatch="ignore"` to skip both checks.
 
 **Example:**
 
@@ -9486,6 +9508,20 @@ Returns a dict of installed pip packages:
 ```
 
 
+### `pip.PythonVersion`
+
+    host.get_fact(PythonVersion, python)
+
+Returns the version of a Python interpreter as a `(major, minor, micro)` tuple, or `None`
+when it cannot be executed, eg a virtualenv whose base interpreter has been removed.
+
++ python: command name or path of the interpreter. Default `python`
+
+```python
+(3, 14, 7)
+```
+
+
 ---
 
 ## Facts: pipx
@@ -10733,6 +10769,7 @@ Source: https://docs.pyinfra.com/en/latest/facts/uv.html
 
 Present information provided by `uv`:
     + available and installed versions of Python
+    + the version of Python a request such as `3.13` or a path resolves to
     + installed Python packages and their versions
     + where the installed versions of Python are stored
     + where `tools are installed`
@@ -10838,6 +10875,26 @@ Provides the directory in which uv installs Python implementations.
 
 ```python
 /home/someone/.local/share/uv/python
+```
+
+
+### `uv.UvPythonVersion`
+
+    host.get_fact(UvPythonVersion, request)
+
+Provides the version of the Python interpreter `uv` resolves a `Python request`_ to, as a
+`(major, minor, micro)` tuple, or `None` when no interpreter matches. Virtual environments
+are skipped unless the request is a path into one.
+
++ request: a version such as `3.13`, an executable name or a path. Default: the
+  interpreter uv would use when none is requested
+
+.. _Python request: https://docs.astral.sh/uv/concepts/python-versions/#requesting-a-version
+
+**Example:**
+
+```python
+(3, 13, 4)
 ```
 
 

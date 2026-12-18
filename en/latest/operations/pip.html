@@ -1295,7 +1295,7 @@
 <h1 id="pip-operations">pip Operations<a class="headerlink" href="#pip-operations" title="Permanent link">&para;</a></h1>
 <p>Manage pip (python) packages. Compatible globally or inside
 a virtualenv (virtual environment).</p>
-<p>Facts used in these operations: <a href="../facts/files.html#files-File"><code>files.File</code></a>, <a href="../facts/pip.html#pip-PipPackages"><code>pip.PipPackages</code></a>.</p>
+<p>Facts used in these operations: <a href="../facts/files.html#files-File"><code>files.File</code></a>, <a href="../facts/pip.html#pip-PipPackages"><code>pip.PipPackages</code></a>, <a href="../facts/pip.html#pip-PythonVersion"><code>pip.PythonVersion</code></a>.</p>
 <h2 id="pip-packages"><code>pip.packages</code><a class="headerlink" href="#pip-packages" title="Permanent link">&para;</a></h2>
 <p>Install/remove/update pip packages.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">pip</span><span class="o">.</span><span class="n">packages</span><span class="p">(</span>
@@ -1321,9 +1321,9 @@ a virtualenv (virtual environment).</p>
 <li><strong>extra_install_args</strong>: additional arguments to the pip install command</li>
 </ul>
 <p>Virtualenv:
-    This will be created if it does not exist already. <code>virtualenv_kwargs</code>
-    will be passed to <code>pip.virtualenv</code> which can be used to control how
-    the env is created.</p>
+    This will be created if it does not exist already, and recreated when its Python no
+    longer matches (see <code>pip.virtualenv</code>). <code>virtualenv_kwargs</code> will be passed to
+    <code>pip.virtualenv</code> which can be used to control how the env is created.</p>
 <p>Versions:
     Package versions can be pinned like pip: <code>&lt;pkg&gt;==&lt;version&gt;</code>.</p>
 <p><strong>Example:</strong></p>
@@ -1345,14 +1345,17 @@ a virtualenv (virtual environment).</p>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>         <span class="n">site_packages</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>         <span class="n">always_copy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>         <span class="n">present</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>         <span class="n">on_mismatch</span><span class="p">:</span> <span class="s2">"Literal['warn', 'recreate', 'ignore']"</span> <span class="o">=</span> <span class="s1">'warn'</span><span class="p">,</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>python</strong>: python interpreter to use</li>
 <li><strong>site_packages</strong>: give access to the global site-packages</li>
 <li><strong>always_copy</strong>: always copy files rather than symlinking</li>
 <li><strong>present</strong>: whether the virtualenv should exist</li>
+<li><strong>on_mismatch</strong>: what to do with an existing virtualenv whose Python version differs from
+  <code>python</code>, see <code>pip.virtualenv</code></li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">pip</span><span class="o">.</span><span class="n">venv</span><span class="p">(</span>
@@ -1373,8 +1376,9 @@ a virtualenv (virtual environment).</p>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>         <span class="n">site_packages</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>         <span class="n">always_copy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>         <span class="n">present</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">)</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>         <span class="n">on_mismatch</span><span class="p">:</span> <span class="s2">"Literal['warn', 'recreate', 'ignore']"</span> <span class="o">=</span> <span class="s1">'warn'</span><span class="p">,</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>python</strong>: python interpreter to use</li>
@@ -1382,7 +1386,16 @@ a virtualenv (virtual environment).</p>
 <li><strong>site_packages</strong>: give access to the global site-packages</li>
 <li><strong>always_copy</strong>: always copy files rather than symlinking</li>
 <li><strong>present</strong>: whether the virtualenv should exist</li>
+<li><strong>on_mismatch</strong>: what to do with an existing virtualenv whose Python version differs from
+  <code>python</code>: <code>warn</code> keeps it and logs a warning, <code>recreate</code> deletes and recreates it,
+  <code>ignore</code> skips the check</li>
 </ul>
+<p>Existing virtualenvs:
+    A virtualenv whose interpreter can no longer be executed, typically because the Python
+    it was created from was upgraded or removed, is deleted and created again. When
+    <code>python</code> is given its major.minor version is also compared with the interpreter inside
+    the virtualenv, and <code>on_mismatch</code> decides what happens when they differ. Set
+    <code>on_mismatch="ignore"</code> to skip both checks.</p>
 <p><strong>Example:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyinfra.operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">pip</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">pip</span><span class="o">.</span><span class="n">virtualenv</span><span class="p">(</span>

@@ -1331,7 +1331,7 @@
     + install, remove or upgrade  'tools'
     + create or remove virtual environments (venv's)
     + ensure the uv tool executable directory is on the PATH</p>
-<p>Facts used in these operations: <a href="../facts/files.html#files-File"><code>files.File</code></a>, <a href="../facts/uv.html#uv-UvInstalledPythonsByVersion"><code>uv.UvInstalledPythonsByVersion</code></a>, <a href="../facts/uv.html#uv-UvPipPackages"><code>uv.UvPipPackages</code></a>, <a href="../facts/uv.html#uv-UvToolDir"><code>uv.UvToolDir</code></a>, <a href="../facts/uv.html#uv-UvTools"><code>uv.UvTools</code></a>.</p>
+<p>Facts used in these operations: <a href="../facts/files.html#files-File"><code>files.File</code></a>, <a href="../facts/pip.html#pip-PythonVersion"><code>pip.PythonVersion</code></a>, <a href="../facts/uv.html#uv-UvInstalledPythonsByVersion"><code>uv.UvInstalledPythonsByVersion</code></a>, <a href="../facts/uv.html#uv-UvPipPackages"><code>uv.UvPipPackages</code></a>, <a href="../facts/uv.html#uv-UvPythonVersion"><code>uv.UvPythonVersion</code></a>, <a href="../facts/uv.html#uv-UvToolDir"><code>uv.UvToolDir</code></a>, <a href="../facts/uv.html#uv-UvTools"><code>uv.UvTools</code></a>.</p>
 <h2 id="uv-packages"><code>uv.packages</code><a class="headerlink" href="#uv-packages" title="Permanent link">&para;</a></h2>
 <p>Install/remove/update Python packages using <code>uv pip</code></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">packages</span><span class="p">(</span>
@@ -1457,8 +1457,9 @@
 </span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>         <span class="n">seed</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>         <span class="n">site_packages</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>         <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="p">)</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>         <span class="n">on_mismatch</span><span class="p">:</span> <span class="s2">"Literal['warn', 'recreate', 'ignore']"</span> <span class="o">=</span> <span class="s1">'warn'</span><span class="p">,</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>path</strong>: where to create the venv</li>
@@ -1472,7 +1473,16 @@
 <li><strong>link_mode</strong>: method to use when installing seed packages: clone, copy, hardlink or symlink.
   Default is platform-dependent</li>
 <li><strong>extra_args</strong>: zero or more additional arguments to the <code>'uv</code>' command</li>
+<li><strong>on_mismatch</strong>: what to do with an existing venv whose Python version differs from
+  <code>python</code>: <code>warn</code> keeps it and logs a warning, <code>recreate</code> deletes and recreates it,
+  <code>ignore</code> skips the check. Default warn</li>
 </ul>
+<p>Existing venvs:
+    A venv whose interpreter can no longer be executed, typically because the Python it
+    was created from was upgraded or removed, is replaced with <code>uv venv --clear</code>. When
+    <code>python</code> is given, the major.minor version it resolves to is also compared with the
+    interpreter inside the venv, and <code>on_mismatch</code> decides what happens when they differ.
+    Set <code>on_mismatch="ignore"</code> to skip both checks.</p>
 <p><strong>Example:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">venv</span><span class="p">(</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Create a venv"</span><span class="p">,</span>
