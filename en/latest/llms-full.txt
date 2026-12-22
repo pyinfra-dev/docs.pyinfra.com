@@ -7553,6 +7553,8 @@ uv.tools(
 
 Ensure that the `uv` tool executable directory is on the `PATH`.
 
+Noops if `uv` cannot determine a shell it supports.
+
 ### `uv.tools_upgrade_all(*, extra_args: 'str | list[str] | None' = None)`
 
 Upgrade all `uv` tools.
@@ -11214,6 +11216,32 @@ Provides the semantic version of uv installed as a string, extracted from `uv --
 ```
 
 
+### `uv.UvShell`
+
+    host.get_fact(UvShell)
+
+Provides the basename of the shell in `$SHELL`.
+
+**Example:**
+
+```python
+bash
+```
+
+
+### `uv.UvToolBinDir`
+
+    host.get_fact(UvToolBinDir)
+
+Provides the directory in which uv installs tool executables.
+
+**Example:**
+
+```python
+/home/someone/.local/bin
+```
+
+
 ### `uv.UvToolDir`
 
     host.get_fact(UvToolDir)
@@ -11241,6 +11269,22 @@ Provides the executable(s) each installed tool installs.
 }
 ```
 
+
+### `uv.UvToolShellConfigured`
+
+    host.get_fact(UvToolShellConfigured, bin_dir)
+
+Returns whether uv's tool executable directory is already configured in the
+shell startup files.
+
++ bin_dir: the tool executable directory, as printed by `uv tool dir --bin`
+
+Checks the startup files for the current shell (Bash, Zsh, Fish, Csh, Ksh or
+POSIX sh) for the PATH entry written by `uv tool update-shell`, including
+equivalent `$HOME`/`~` paths and indirect entries such as
+`. "$HOME/.local/bin/env"`. A pyinfra SSH session is non-interactive and
+does not source these files, so its `PATH` never reflects a change made by
+`uv tool update-shell`.
 
 ### `uv.UvTools`
 
