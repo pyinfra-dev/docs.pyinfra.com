@@ -5421,6 +5421,198 @@ Execute arbitrary SQL against MySQL.
 
 ---
 
+## Operations: nix
+
+Source: https://docs.pyinfra.com/en/latest/operations/nix.html
+
+Manage Nix packages with `nix profile`, Nix channels and the Nix store.
+Needs Nix 2.20 or later. See https://nixos.org/
+
+### `nix.channel(channel: 'str', url: 'str | None' = None, present: 'bool' = True)`
+
+Add/remove a Nix channel. Run `nix.update` afterwards to fetch it.
+
++ channel: name of the channel
++ url: URL of the channel, required when present
++ present: whether the channel should exist
+
+**Example:**
+
+```python
+from pyinfra.operations import nix
+nix.channel(
+    name="Add the nixpkgs unstable channel",
+    channel="nixpkgs",
+    url="https://nixos.org/channels/nixpkgs-unstable",
+)
+```
+
+
+### `nix.gc(delete_old: 'bool' = False, delete_older_than: 'str | None' = None)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Collect garbage in the Nix store.
+
++ delete_old: delete all old generations of profiles first
++ delete_older_than: delete generations older than this period first, ie `30d`
+
+**Example:**
+
+```python
+from pyinfra.operations import nix
+nix.gc(
+    name="Delete generations older than 30 days and collect garbage",
+    delete_older_than="30d",
+)
+```
+
+
+### `nix.packages(packages: 'str | list[str] | None' = None, present: 'bool' = True, flake: 'str' = 'nixpkgs', profile: 'str | None' = None)`
+
+Install/remove packages in a `nix profile`.
+
++ packages: list of packages to ensure, as attribute names or full flake refs
++ present: whether the packages should be installed
++ flake: flake used for packages given without one (`<flake>#<package>`)
++ profile: path of the profile to manage, defaults to the user profile
+
+Packages are matched against profile elements by name, which is the last
+part of their attribute path, so `python3Packages.requests` matches
+`requests`. When installing, an element of the same name from another
+flake or attribute is replaced. When removing, a package given as a full
+flake ref is only removed if it was installed from that ref, while a plain
+name removes the element whatever its source. Use `nix.upgrade` to upgrade
+installed packages.
+
+**Examples:**
+
+```python
+from pyinfra.operations import nix
+nix.packages(
+    name="Install htop and ripgrep",
+    packages=["htop", "ripgrep"],
+)
+
+nix.packages(
+    name="Install hello from a pinned nixpkgs",
+    packages=["github:NixOS/nixpkgs/nixos-24.05#hello"],
+)
+
+nix.packages(
+    name="Remove hello",
+    packages="hello",
+    present=False,
+)
+```
+
+
+### `nix.update()`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update all Nix channels.
+
+### `nix.upgrade(packages: 'str | list[str] | None' = None, profile: 'str | None' = None)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Upgrade packages in a `nix profile`. Nix cannot tell cheaply whether an
+upgrade is available, so this always runs.
+
++ packages: profile elements to upgrade, defaults to all of them
++ profile: path of the profile to manage, defaults to the user profile
+
+**Example:**
+
+```python
+from pyinfra.operations import nix
+nix.upgrade(
+    name="Upgrade all Nix profile packages",
+)
+```
+
+
+---
+
+## Operations: nixos
+
+Source: https://docs.pyinfra.com/en/latest/operations/nixos.html
+
+Manage NixOS systems: rebuild the configuration, roll back and clean old
+generations. See https://nixos.org/
+
+### `nixos.delete_generations(older_than: 'str | None' = None, keep: 'int | None' = None)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Delete old generations of the NixOS system profile. Run `nix.gc` afterwards
+to free the store, and `nixos.rebuild` with `action="boot"` to drop the
+boot entries.
+
++ older_than: delete generations older than this number of days, ie `30d`
++ keep: keep only this number of the latest generations
+
+**Example:**
+
+```python
+from pyinfra.operations import nixos
+nixos.delete_generations(
+    name="Keep the last 5 NixOS generations",
+    keep=5,
+)
+```
+
+
+### `nixos.rebuild(action: 'str' = 'switch', flake: 'str | None' = None, upgrade: 'bool' = False)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Build the NixOS configuration and apply it with `nixos-rebuild`.
+
++ action: one of `switch`, `boot`, `test`, `build`, `dry-build` or `dry-activate`
++ flake: flake ref of the configuration, ie `/etc/nixos#myhost`
++ upgrade: update the root user's channels first (`--upgrade`)
+
+This always runs. Gate it on a change to the configuration with `_if`.
+
+**Example:**
+
+```python
+from pyinfra.operations import files, nixos
+config = files.put(
+    name="Upload the NixOS configuration",
+    src="nixos/configuration.nix",
+    dest="/etc/nixos/configuration.nix",
+)
+
+nixos.rebuild(
+    name="Apply the NixOS configuration",
+    _if=config.did_change,
+)
+```
+
+
+### `nixos.rollback(action: 'str' = 'switch')`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Roll back the NixOS system to the previous generation.
+
++ action: one of `switch`, `boot` or `test`
+
+**Example:**
+
+```python
+from pyinfra.operations import nixos
+nixos.rollback(
+    name="Roll back to the previous NixOS generation",
+)
+```
+
+
+---
+
 ## Operations: npm
 
 Source: https://docs.pyinfra.com/en/latest/operations/npm.html
@@ -9294,6 +9486,117 @@ Returns a dict of MySQL `user@host`'s and their associated data:
         'max_connections': 5,
         ...
     },
+}
+```
+
+
+---
+
+## Facts: nix
+
+Source: https://docs.pyinfra.com/en/latest/facts/nix.html
+
+### `nix.NixChannels`
+
+    host.get_fact(NixChannels)
+
+Returns a map of Nix channel names to URLs.
+
+```python
+{
+    "nixpkgs": "https://nixos.org/channels/nixpkgs-unstable",
+}
+```
+
+
+### `nix.NixProfileElements`
+
+    host.get_fact(NixProfileElements, profile)
+
+Returns a map of `nix profile` element names to where they were installed
+from. Needs Nix 2.20 or later.
+
++ profile: path of the profile to read, defaults to the user profile
+
+```python
+{
+    "hello": {
+        "original_url": "flake:nixpkgs",
+        "url": "github:NixOS/nixpkgs/5ed627539ac84809c78b2dd6d26a5cebeb5ae269",
+        "attr_path": "legacyPackages.x86_64-linux.hello",
+        "versions": ["2.12.1"],
+    },
+}
+```
+
+
+### `nix.NixProfilePackages`
+
+    host.get_fact(NixProfilePackages, profile)
+
+Returns a map of packages installed in a `nix profile` to `PackageInfo`.
+Keys are the profile element names. Needs Nix 2.20 or later. Nix has no
+cheap way to check for upgrades, so every entry is `INSTALLED`.
+
++ profile: path of the profile to read, defaults to the user profile
+
+```python
+{
+    "hello": PackageInfo(
+        name="hello",
+        installed_versions=("2.12.1",),
+        available_version=None,
+        status=PackageStatus.INSTALLED,
+    ),
+}
+```
+
+
+---
+
+## Facts: nixos
+
+Source: https://docs.pyinfra.com/en/latest/facts/nixos.html
+
+### `nixos.NixosCurrentSystem`
+
+    host.get_fact(NixosCurrentSystem)
+
+Returns the store path of the running NixOS system, ie
+`/nix/store/<hash>-nixos-system-host-24.05.20240601.5ed6275`.
+
+### `nixos.NixosGenerations`
+
+    host.get_fact(NixosGenerations)
+
+Returns the generations of the NixOS system profile, oldest first. Uses
+`nixos-rebuild list-generations --json` and falls back to `nix-env` on
+older releases, where `nixos_version` and `kernel_version` are `None`.
+
+```python
+[
+    {
+        "generation": 42,
+        "date": "2024-06-01 12:34:56",
+        "current": True,
+        "nixos_version": "24.05.20240601.5ed6275",
+        "kernel_version": "6.6.32",
+    },
+]
+```
+
+
+### `nixos.NixosVersion`
+
+    host.get_fact(NixosVersion)
+
+Returns the NixOS version of the system.
+
+```python
+{
+    "nixos_version": "24.05.20240601.5ed6275",
+    "nixpkgs_revision": "5ed627539ac84809c78b2dd6d26a5cebeb5ae269",
+    "configuration_revision": None,
 }
 ```
 
