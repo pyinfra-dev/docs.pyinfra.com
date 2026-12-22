@@ -2202,9 +2202,12 @@ and <code>sudo_password</code> global arguments.</p>
 </span><span id="__span-26-6"><a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>         <span class="n">mode</span><span class="p">:</span> <span class="s1">'int | str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-26-7"><a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>         <span class="n">create_remote_dir</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 </span><span id="__span-26-8"><a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>         <span class="n">jinja_env_kwargs</span><span class="p">:</span> <span class="s1">'dict[str, Any] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-26-9"><a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>         <span class="o">**</span><span class="n">data</span><span class="p">,</span>
-</span><span id="__span-26-10"><a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-26-11"><a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>    <span class="p">)</span>
+</span><span id="__span-26-9"><a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>         <span class="n">jinja_filters</span><span class="p">:</span> <span class="s1">'dict[str, Callable[..., Any]] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-26-10"><a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>         <span class="n">jinja_globals</span><span class="p">:</span> <span class="s1">'dict[str, Any] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-26-11"><a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>         <span class="n">jinja_tests</span><span class="p">:</span> <span class="s1">'dict[str, Callable[..., Any]] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-26-12"><a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>         <span class="o">**</span><span class="n">data</span><span class="p">,</span>
+</span><span id="__span-26-13"><a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-26-14"><a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>src</strong>: template filename or IO-like object</li>
@@ -2214,6 +2217,9 @@ and <code>sudo_password</code> global arguments.</p>
 <li><strong>mode</strong>: permissions of the files</li>
 <li><strong>create_remote_dir</strong>: create the remote directory if it doesn't exist</li>
 <li><strong>jinja_env_kwargs</strong>: keyword arguments to be passed into the jinja Environment()</li>
+<li><strong>jinja_filters</strong>: custom jinja filters, overriding config.JINJA_FILTERS by name</li>
+<li><strong>jinja_globals</strong>: custom jinja globals, overriding config.JINJA_GLOBALS by name</li>
+<li><strong>jinja_tests</strong>: custom jinja tests, overriding config.JINJA_TESTS by name</li>
 </ul>
 <p><code>create_remote_dir</code>:
     If the remote directory does not exist it will be created using the same
@@ -2222,7 +2228,13 @@ and <code>sudo_password</code> global arguments.</p>
 <p><code>jinja_env_kwargs</code>:
     To have more control over how jinja2 renders your template, you can pass
     a dict with arguments that will be passed as keyword args to the jinja2
-    <code>Environment() &lt;https://jinja.palletsprojects.com/en/3.0.x/api/#jinja2.Environment&gt;</code>_.</p>
+    <code>Environment() &lt;https://jinja.palletsprojects.com/en/3.0.x/api/#jinja2.Environment&gt;</code>_.
+    These override matching entries in <code>config.JINJA_ENV_KWARGS</code>.</p>
+<p><code>jinja_filters</code>, <code>jinja_globals</code>, and <code>jinja_tests</code>:
+    Registrations are merged with their corresponding config defaults before
+    compiling the template, preserving jinja's built-ins. Per-call entries win
+    by name; empty dictionaries add no overrides. Variables passed as render
+    data take precedence over globals.</p>
 <p>The <code>host</code>, <code>state</code>, and <code>inventory</code> objects will be automatically passed to the template.
 To pass additional data or variables, explicitly add them as keyword arguments to the operation
 call itself.</p>
