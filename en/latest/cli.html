@@ -653,6 +653,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#progress-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Progress output
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#json-output" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1622,6 +1633,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#progress-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Progress output
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#json-output" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1825,22 +1847,29 @@
 <li><code>--debug-facts</code> Print facts after generating operations and exit.</li>
 <li><code>--debug-operations</code> Print operations after generating and exit.</li>
 </ul>
+<h2 id="progress-output">Progress output<a class="headerlink" href="#progress-output" title="Permanent link">&para;</a></h2>
+<p>On a terminal, deploys show a live progress tree with per-operation and per-host
+status. Set <code>PYINFRA_PROGRESS=off</code> to disable the live tree and progress spinners
+and use streaming log output instead:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">PYINFRA_PROGRESS</span><span class="o">=</span>off<span class="w"> </span>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>deploy.py
+</span></code></pre></div>
+<p>Non-terminal output, <code>--json</code> and <code>--debug</code> also use the non-live output paths.</p>
 <h2 id="json-output">JSON output<a class="headerlink" href="#json-output" title="Permanent link">&para;</a></h2>
 <p>Pass <code>--json</code> to emit machine-readable JSON on stdout instead of the usual pretty printer. This works with <code>debug-inventory</code>, <code>fact</code>, <code>--debug-operations</code>, <code>--dry</code> runs and regular deploys so the output can be piped into other tools.</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Dump the resolved inventory as JSON</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>debug-inventory<span class="w"> </span>--json
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Collect a fact as JSON</span>
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>fact<span class="w"> </span>server.LinuxName<span class="w"> </span>--json
-</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Show a deploy's proposed changes as JSON without touching the host</span>
-</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>deploy.py<span class="w"> </span>--json
-</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Same, explicit dry run</span>
-</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>deploy.py<span class="w"> </span>--dry<span class="w"> </span>--json
-</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># Apply the deploy and emit structured plan + results</span>
-</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>deploy.py<span class="w"> </span>--json<span class="w"> </span>--yes
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Dump the resolved inventory as JSON</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>debug-inventory<span class="w"> </span>--json
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Collect a fact as JSON</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>fact<span class="w"> </span>server.LinuxName<span class="w"> </span>--json
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Show a deploy's proposed changes as JSON without touching the host</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>deploy.py<span class="w"> </span>--json
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Same, explicit dry run</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>deploy.py<span class="w"> </span>--dry<span class="w"> </span>--json
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c1"># Apply the deploy and emit structured plan + results</span>
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>pyinfra<span class="w"> </span>inventory.py<span class="w"> </span>deploy.py<span class="w"> </span>--json<span class="w"> </span>--yes
 </span></code></pre></div>
 <h3 id="non-interactive-behaviour">Non-interactive behaviour<a class="headerlink" href="#non-interactive-behaviour" title="Permanent link">&para;</a></h3>
 <p><code>--json</code> runs non-interactively so stdout stays pure JSON:</p>
@@ -1857,12 +1886,12 @@
 </ul>
 <h2 id="shell-autocompletion">Shell Autocompletion<a class="headerlink" href="#shell-autocompletion" title="Permanent link">&para;</a></h2>
 <p>pyinfra can install shell completion for you:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pyinfra --install-completion
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pyinfra --install-completion
 </span></code></pre></div>
 <p>This auto-detects your current shell (<code>bash</code>, <code>zsh</code> and <code>fish</code> are supported), then generates and installs the completion script to the shell-specific default location. After installation you may need to restart your shell or source your shell configuration file.</p>
 <p>You can also target a specific shell or output path:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pyinfra --install-completion --shell zsh
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>pyinfra --install-completion --shell bash --output ~/.pyinfra-complete.bash
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pyinfra --install-completion --shell zsh
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>pyinfra --install-completion --shell bash --output ~/.pyinfra-complete.bash
 </span></code></pre></div>
 
 
