@@ -3582,8 +3582,8 @@ Install/remove/update dnf packages & updates.
 + latest: whether to upgrade packages without a specified version
 + update: run `dnf update` before installing packages
 + clean: run `dnf clean` before installing packages
-+ nobest: add the no best option to install
-+ extra_install_args: additional arguments to the dnf install command
++ nobest: add the no best option to install and update
++ extra_install_args: additional arguments to the dnf install and update commands
 + extra_uninstall_args: additional arguments to the dnf uninstall command
 
 Versions:
@@ -7408,7 +7408,7 @@ Reload the systemd daemon to read unit file changes.
 + machine: the machine name to connect to
 + user_name: connect to a specific user's systemd session
 
-### `systemd.service(service: 'str', running=True, restarted=False, reloaded=False, command: 'str | None' = None, enabled: 'bool | None' = None, daemon_reload=False, user_mode=False, machine: 'str | None' = None, user_name: 'str | None' = None)`
+### `systemd.service(service: 'str', running=True, restarted=False, reloaded=False, command: 'str | None' = None, enabled: 'bool | None' = None, daemon_reload=False, user_mode=False, machine: 'str | None' = None, user_name: 'str | None' = None, masked: 'bool | None' = None)`
 
 Manage the state of systemd managed units.
 
@@ -7422,6 +7422,7 @@ Manage the state of systemd managed units.
 + user_mode: whether to use per-user systemd (systemctl --user) or not
 + machine: the machine name to connect to
 + user_name: connect to a specific user's systemd session
++ masked: whether this unit should be masked/unmasked, a masked unit cannot be started
 
 **Examples:**
 
@@ -7440,6 +7441,13 @@ systemd.service(
     service="logrotate.timer",
     running=True,
     enabled=True,
+)
+
+systemd.service(
+    name="Stop and mask the bluetooth service",
+    service="bluetooth.service",
+    running=False,
+    masked=True,
 )
 ```
 
@@ -7828,8 +7836,8 @@ Install/remove/update yum packages & updates.
 + latest: whether to upgrade packages without a specified version
 + update: run `yum update` before installing packages
 + clean: run `yum clean all` before installing packages
-+ nobest: add the no best option to install
-+ extra_install_args: additional arguments to the yum install command
++ nobest: add the no best option to install and update
++ extra_install_args: additional arguments to the yum install and update commands
 + extra_uninstall_args: additional arguments to the yum uninstall command
 
 Versions:
@@ -11084,6 +11092,23 @@ Returns a dictionary map of systemd units to booleans indicating whether they ar
 ```
 
 
+### `systemd.SystemdMasked`
+
+    host.get_fact(SystemdMasked, user_mode, machine, user_name, services)
+
+Returns a dictionary map of systemd units to how they are masked: `"masked"`
+(persistently, until unmasked), `"masked-runtime"` (until the next reboot) or
+`None` when not masked.
+
+```python
+{
+    "ssh.service": None,
+    "x11-common.service": "masked",
+    "cups.service": "masked-runtime",
+}
+```
+
+
 ### `systemd.SystemdStatus`
 
     host.get_fact(SystemdStatus, user_mode, machine, user_name, services)
@@ -11098,6 +11123,22 @@ Returns a dictionary map of systemd units to booleans indicating whether they ar
     "ssh.service": True,
     "containerd.service": True,
     "apt-daily.timer": False,
+}
+```
+
+
+### `systemd.SystemdWantedBy`
+
+    host.get_fact(SystemdWantedBy, user_mode, machine, user_name, services)
+
+Returns a dictionary map of systemd units to the units that pull them in (`WantedBy`,
+`RequiredBy` and `UpheldBy`). Unlike `SystemdEnabled` this also shows whether a
+masked unit is still enabled, as masking keeps the links that enabling created.
+
+```python
+{
+    "ssh.service": ["multi-user.target"],
+    "cups.service": [],
 }
 ```
 

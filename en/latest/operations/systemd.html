@@ -1283,7 +1283,7 @@
 
 <h1 id="systemd-operations">systemd Operations<a class="headerlink" href="#systemd-operations" title="Permanent link">&para;</a></h1>
 <p>Manage systemd services.</p>
-<p>Facts used in these operations: <a href="../facts/systemd.html#systemd-SystemdEnabled"><code>systemd.SystemdEnabled</code></a>, <a href="../facts/systemd.html#systemd-SystemdStatus"><code>systemd.SystemdStatus</code></a>.</p>
+<p>Facts used in these operations: <a href="../facts/systemd.html#systemd-SystemdEnabled"><code>systemd.SystemdEnabled</code></a>, <a href="../facts/systemd.html#systemd-SystemdMasked"><code>systemd.SystemdMasked</code></a>, <a href="../facts/systemd.html#systemd-SystemdStatus"><code>systemd.SystemdStatus</code></a>, <a href="../facts/systemd.html#systemd-SystemdWantedBy"><code>systemd.SystemdWantedBy</code></a>.</p>
 <h2 id="systemd-daemon_reload"><code>systemd.daemon_reload</code><a class="headerlink" href="#systemd-daemon_reload" title="Permanent link">&para;</a></h2>
 <div class="admonition important">
 <p class="admonition-title">Stateless operation</p>
@@ -1316,8 +1316,9 @@
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>         <span class="n">user_mode</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>         <span class="n">machine</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>         <span class="n">user_name</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">)</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>         <span class="n">masked</span><span class="p">:</span> <span class="s1">'bool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>service</strong>: name of the systemd unit to manage</li>
@@ -1330,6 +1331,7 @@
 <li><strong>user_mode</strong>: whether to use per-user systemd (systemctl --user) or not</li>
 <li><strong>machine</strong>: the machine name to connect to</li>
 <li><strong>user_name</strong>: connect to a specific user's systemd session</li>
+<li><strong>masked</strong>: whether this unit should be masked/unmasked, a masked unit cannot be started</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyinfra.operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">systemd</span>
@@ -1347,6 +1349,13 @@
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">running</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">enabled</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">)</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">systemd</span><span class="o">.</span><span class="n">service</span><span class="p">(</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Stop and mask the bluetooth service"</span><span class="p">,</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">service</span><span class="o">=</span><span class="s2">"bluetooth.service"</span><span class="p">,</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">running</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">masked</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Global arguments</p>
