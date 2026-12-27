@@ -2825,17 +2825,23 @@ Fantastic! Please see [the contributing docs](./contributing.md).
 
 Source: https://docs.pyinfra.com/en/latest/operations/apk.html
 
-Manage apk packages. (Alpine Linux)
+Manage apk packages on Alpine Linux and OpenWrt 25.12 and later.
 
-### `apk.packages(packages: 'str | list[str] | None' = None, present=True, latest=False, update=False, upgrade=False)`
+### `apk.packages(packages: 'str | list[str] | None' = None, present: 'bool' = True, latest: 'bool' = False, update: 'bool' = False, upgrade: 'bool' = False, allow_untrusted: 'bool' = False)`
 
 Add/remove/update apk packages.
 
 + packages: list of packages to ensure
 + present: whether the packages should be installed
-+ latest: whether to upgrade packages without a specified version
++ latest: upgrade installed packages with an available upgrade
 + update: run `apk update` before installing packages
-+ upgrade: run `apk upgrade` before installing packages
++ upgrade: run `apk upgrade` when upgrades are available before installing packages
++ allow_untrusted: pass `--allow-untrusted` to apk, disabling package signature verification
+
+With a versionless request, packages constrained in `/etc/apk/world` are
+kept at their installed version, including with `latest=True`, unless apk
+can upgrade them within their constraint. Requesting
+a different explicit version replaces the pin. Explicit removal is also allowed.
 
 Versions:
     Package versions can be pinned like apk: `<pkg>=<version>`.
@@ -2851,7 +2857,7 @@ apk.packages(
     update=True,
 )
 
-# Install the latest versions of packages (always check)
+# Install the latest versions of packages
 apk.packages(
     name="Install latest Vim",
     packages=["vim"],
@@ -2860,19 +2866,22 @@ apk.packages(
 ```
 
 
-### `apk.update()`
+### `apk.update(allow_untrusted: 'bool' = False)`
 
 _Stateless:_ This operation always executes commands and is not idempotent.
 
 Updates apk repositories.
 
-### `apk.upgrade(available: 'bool' = False)`
++ allow_untrusted: pass `--allow-untrusted` to apk, disabling package signature verification
 
-_Stateless:_ This operation always executes commands and is not idempotent.
+### `apk.upgrade(available: 'bool' = False, allow_untrusted: 'bool' = False)`
 
-Upgrades all apk packages.
+Upgrade all apk packages with an available upgrade.
 
 + available: force all packages to be upgraded (recommended on whole Alpine version upgrades)
++ allow_untrusted: pass `--allow-untrusted` to apk, disabling package signature verification
+
+With `available=True`, always run apk to allow repository downgrades.
 
 ---
 
@@ -4989,6 +4998,202 @@ flatpak.packages(
 
 ---
 
+## Operations: freebsd
+
+Source: https://docs.pyinfra.com/en/latest/operations/freebsd.html
+
+### `freebsd.freebsd_update.update(force: 'bool' = False, basedir: 'str | None' = None, workdir: 'str | None' = None, conffile: 'str | None' = None, jail: 'str | None' = None, key: 'str | None' = None, currently_running: 'str | None' = None, server: 'str | None' = None)`
+
+Based on the currently installed world and the configuration options set, fetch
+all available binary updates and install them.
+
++ force: See `-F` in `freebsd-update(8)`.
++ basedir: See `-b` in `freebsd-update(8)`.
++ workdir: See `-d` in `freebsd-update(8)`.
++ conffile: See `-f` in `freebsd-update(8)`.
++ jail: See `-j` in `freebsd-update(8)`.
++ key: See `-k` in `freebsd-update(8)`.
++ currently_running: See `--currently-running` in `freebsd-update(8)`.
++ server: See `-s` in `freebsd-update(8)`.
+
+**Example:**
+
+```python
+freebsd_update.update()
+```
+
+
+### `freebsd.pkg.autoremove(jail: 'str | None' = None)`
+
+Remove orphan packages.
+
++ jail: See `-j` in `pkg(8)`.
+
+**Example:**
+
+```python
+pkg.autoremove()
+```
+
+
+### `freebsd.pkg.clean(all_pkg: 'bool' = False, jail: 'str | None' = None)`
+
+Clean the local cache of fetched remote packages.
+
++ all_pkg: See `-a` in `pkg-clean(8)`.
++ jail: See `-j` in `pkg(8)`.
+
+**Example:**
+
+```python
+pkg.clean(
+    all_pkg=True
+)
+```
+
+
+### `freebsd.pkg.install(package: 'str', jail: 'str | None' = None, reponame: 'str | None' = None)`
+
+Install packages from remote packages repositories or local archives.
+
++ package: Package to install.
++ jail: See `-j` in `pkg(8)`.
++ reponame: See `-r` in `pkg-install(8)`.
+
+**Example:**
+
+```python
+pkg.install("nginx")
+```
+
+
+### `freebsd.pkg.remove(package: 'str', jail: 'str | None' = None)`
+
+Deletes packages from the database and the system.
+
++ package: Package to remove.
++ jail: See `-j` in `pkg(8)`.
+
+**Example:**
+
+```python
+pkg.remove("nginx")
+```
+
+
+### `freebsd.pkg.update(jail: 'str | None' = None, force: 'bool' = False, reponame: 'str | None' = None)`
+
+Update the local catalogues of the enabled package repositories.
+
++ jail: See `-j` in `pkg(8)`.
++ force: See `-f` in `pkg-update(8)`.
++ reponame: See `-r` in `pkg-update(8)`
+
+**Examples:**
+
+```python
+# host
+pkg.update()
+
+# jail
+pkg.update(
+    jail="nginx"
+)
+```
+
+
+### `freebsd.pkg.upgrade(jail: 'str | None' = None, force: 'bool' = False, reponame: 'str | None' = None)`
+
+Perform upgrades of package software distributions.
+
++ jail: See `-j` in `pkg(8)`.
++ force: See `-f` in `pkg-upgrade(8)`.
++ reponame: See `-r` in `pkg-upgrade(8)`.
+
+**Examples:**
+
+```python
+# host
+pkg.upgrade()
+
+# jail
+pkg.upgrade(
+    jail="nginx"
+)
+```
+
+
+### `freebsd.service.service(srvname: 'str', jail: 'str | None' = None, srvstate: 'str' = 'started', command: 'str | list[str] | None' = None, environment: 'list[str] | None' = None, verbose: 'bool' = False)`
+
+Control (start/stop/etc.) `rc(8)` scripts.
+
++ srvname: Service.
++ jail: See `-j` in `service(8)`.
++ srvstate: Desire state of the service.
++ command: When `srvstate` is `custom`, the command to execute.
++ environment: See `-E` in `service(8)`.
++ verbose: See `-v` in `service(8)`.
+
+States:
+    There are a few states you can use to manipulate the service:
+
+    - started: The service must be started.
+    - stopped: The service must be stopped.
+    - restarted: The service must be restarted.
+    - reloaded: The service must be reloaded.
+    - custom: Run a custom command for this service.
+
+**Examples:**
+
+```python
+# Start a service.
+service.service(
+    "beanstalkd",
+    srvstate="started"
+)
+
+# Execute a custom command.
+service.service(
+    "sopel",
+    srvstate="custom",
+    command="configure"
+)
+```
+
+
+### `freebsd.sysrc.sysrc(parameter: 'str', value: 'str', jail: 'str | None' = None, command: 'str' = 'set', overwrite: 'bool' = False)`
+
+Safely edit system rc files.
+
++ parameter: Parameter to manipulate.
++ value: Value, if the parameter requires it.
++ jail: See `-j` in `sysrc(8)`.
++ command: Desire state of the parameter.
++ overwrite: Overwrite the value of the parameter when `command` is set to `set`.
+
+Commands:
+    There are a few commands you can use to manipulate the rc file:
+
+    - add: Adds the value to the parameter.
+    - sub: Delete the parameter value.
+    - set: Change the parameter value. If the parameter already has a value
+           set, the changes will not be applied unless `overwrite` is set
+           to `True`.
+    - del: Delete the parameter.
+
+**Example:**
+
+```python
+sysrc.sysrc(
+    "beanstalkd_enable",
+    "YES",
+    command="set"
+)
+```
+
+
+---
+
 ## Operations: gem
 
 Source: https://docs.pyinfra.com/en/latest/operations/gem.html
@@ -5726,44 +5931,72 @@ Manage the state of OpenRC services.
 
 ---
 
-## Operations: opkg
+## Operations: openwrt
 
-Source: https://docs.pyinfra.com/en/latest/operations/opkg.html
+Source: https://docs.pyinfra.com/en/latest/operations/openwrt.html
 
-Manage packages on OpenWrt using opkg
-    + `update` - update local copy of package information
-    + `packages` -  install and remove packages
+Operations specific to the [OpenWrt](https://openwrt.org) distribution.
 
-See https://openwrt.org/docs/guide-user/additional-software/opkg
-
-OpenWrt recommends against upgrading all packages  thus there is no `opkg.upgrade` function
-
-**Note:** as of OpenWrt Release `2025.12`_, OpenWrt uses `apk`.
-
-.. _2025.12: https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk
-
-### `opkg.packages(packages: str | list[str] = '', present: bool = True, latest: bool = False, update: bool = True)`
+### `openwrt.opkg.packages(packages: str | list[str] | None = None, present: bool = True, latest: bool = False, update: bool = True)`
 
 Add/remove/update opkg packages.
 
-+ packages: package or list of packages to that must/must not be present
-+ present: whether the package(s) should be installed (default True) or removed
-+ latest: whether to attempt to upgrade the specified package(s) (default False)
-+ update: run `opkg update` before installing packages (default True)
++ packages: package or list of packages to ensure
++ present: whether the package(s) should be installed or removed (default `True`).
++ latest: whether to attempt to upgrade the specified package(s) (default `False`).
++ update: run `opkg update` before installing packages (default `True`).
 
-Not Supported:
-    Opkg does not support version pinning, i.e. `<pkg>=<version>` is not allowed
+**Not Supported:**
+    `opkg` does not support version pinning, i.e. `<pkg>=<version>` is _not_ allowed
     and will cause an exception.
 
 **Examples:**
 
 ```python
 from pyinfra.operations import opkg
-# Ensure packages are installed (will not force package upgrade)
-opkg.packages(['asterisk', 'vim'], name="Install Asterisk and Vim")
 
-# Install the latest versions of packages (always check)
-opkg.packages(
+# Ensure packages are installed (will not force package upgrade)
+openwrt.opkg.packages(['asterisk', 'vim'], name="Install Asterisk and Vim")
+
+# Install the latest versions of packages
+openwrt.opkg.packages(
+    'vim',
+    latest=True,
+    name="Ensure we have the latest version of Vim"
+)
+```
+
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../operations/apk.md)
+
+
+### `openwrt.opkg.update()`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update the local opkg information.
+
+### `openwrt.packages(packages: str | list[str] | None = None, present: bool = True, latest: bool = False, update: bool = False)`
+
+Add/remove/update packages using `apk` or `opkg` depending on the installed package manager.
+
++ packages: package or list of packages to ensure
++ present: whether the package(s) should be installed or removed (default `True`).
++ latest: whether to upgrade the specified package(s) when upgrades are available
++ update: run `apk|opkg update` before installing packages (default `False`).
+
+See [apk](../operations/apk.md) and [opkg](../operations/openwrt.md) for more details.
+
+**Examples:**
+
+```python
+from pyinfra.operations import openwrt
+# Ensure packages are installed (will not force package upgrade)
+openwrt.packages(['asterisk', 'vim'], name="Install Asterisk and Vim")
+
+# Install the latest versions of packages
+openwrt.packages(
     'vim',
     latest=True,
     name="Ensure we have the latest version of Vim"
@@ -5771,11 +6004,47 @@ opkg.packages(
 ```
 
 
+### `openwrt.update()`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update the local package information.
+See [apk](../operations/apk.md) and [opkg](../operations/openwrt.md) for more details.
+
+**Examples:**
+
+```python
+from pyinfra.operations import openwrt
+
+# Ensure local package information is up to date
+openwrt.update(name="Update the local package information")
+```
+
+
+---
+
+## Operations: opkg
+
+Source: https://docs.pyinfra.com/en/latest/operations/opkg.html
+
+!!! warning
+    This module is deprecated and will be removed in future version of pyinfra.
+    Use [openwrt.opkg](../operations/openwrt.md) or
+    [openwrt.packages](../operations/openwrt.md) instead.
+
+Manage packages on OpenWrt using `opkg`.
+
+### `opkg.packages(packages: str | list[str] | None = None, present: bool = True, latest: bool = False, update: bool = True)`
+
+Install, update or remove the specified packages.
+See [openwrt.opkg.packages](../operations/openwrt.md) for details.
+
 ### `opkg.update()`
 
 _Stateless:_ This operation always executes commands and is not idempotent.
 
-Update the local opkg information.
+Update the local package information.
+See [openwrt.opkg.update](../operations/openwrt.md) for details.
 
 ---
 
@@ -8138,11 +8407,19 @@ Source: https://docs.pyinfra.com/en/latest/facts/apk.html
 
     host.get_fact(ApkPackages)
 
-Returns a dict of installed apk packages:
+Returns a map of installed apk packages to `PackageInfo`. Available
+upgrades come from `apk version` and `apk upgrade --simulate`. Packages
+with version constraints in `/etc/apk/world` are `HELD`, unless apk can
+upgrade them within their constraint.
 
 ```python
 {
-    "package_name": ["version"],
+    "busybox": PackageInfo(
+        name="busybox",
+        installed_versions=("1.37.0-r19",),
+        available_version="1.37.0-r21",
+        status=PackageStatus.UPGRADEABLE,
+    ),
 }
 ```
 
@@ -9725,30 +10002,36 @@ Returns a dict of name -> status for OpenRC services for a given runlevel.
 
 ---
 
-## Facts: opkg
+## Facts: openwrt
 
-Source: https://docs.pyinfra.com/en/latest/facts/opkg.html
+Source: https://docs.pyinfra.com/en/latest/facts/openwrt.html
 
-Gather the information provided by `opkg` on OpenWrt systems:
-    + `opkg` configuration
-    + feeds configuration
-    + list of installed packages
-    + list of packages with available upgrades
+Facts specific to the [OpenWrt](https://www.openwrt.org) distribution.
 
-See https://openwrt.org/docs/guide-user/additional-software/opkg
+### `openwrt.OpenWrtHasFeature`
 
-**Note:** as of OpenWrt Release `2025.12`_, OpenWrt uses `apk`.
+    host.get_fact(OpenWrtHasFeature, feature)
 
-.. _2025.12: https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk
-
-### `opkg.OpkgConf`
-
-    host.get_fact(OpkgConf)
-
-Returns a NamedTuple with the current configuration:
+Returns whether the requested feature is available on this OpenWrt device.
 
 ```python
-ConfInfo(
+from pyinfra.facts.openwrt import OpenWrtFeature, OpenWrtHasFeature
+
+if host.get_fact(OpenWrtHasFeature, OpenWrtFeature.HAS_DSA):
+    # setup configuration using the Distributed Switching Architecture
+else:
+    # setup configuration using swconfig
+```
+
+
+### `openwrt.opkg.OpkgConf`
+
+    host.get_fact(opkg.OpkgConf)
+
+Returns a `NamedTuple` with the current `opkg` configuration:
+
+```python
+OpkgConfInfo(
     paths = {
         "root": "/",
         "ram": "/tmp",
@@ -9765,29 +10048,37 @@ ConfInfo(
 )
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgFeeds`
 
-    host.get_fact(OpkgFeeds)
+### `openwrt.opkg.OpkgFeeds`
+
+    host.get_fact(opkg.OpkgFeeds)
 
 Returns a dictionary containing the information for the distribution-provided and
-custom opkg feeds:
+custom `opkg` feeds:
 
 ```python
 {
- 'openwrt_base': FeedInfo(url='http://downloads ... /i386_pentium/base', fmt='src/gz', kind='distribution'), # noqa: E501
- 'openwrt_core': FeedInfo(url='http://downloads ... /x86/geode/packages', fmt='src/gz', kind='distribution'), # noqa: E501
- 'openwrt_luci': FeedInfo(url='http://downloads ... /i386_pentium/luci', fmt='src/gz', kind='distribution'),# noqa: E501
- 'openwrt_packages': FeedInfo(url='http://downloads ... /i386_pentium/packages', fmt='src/gz', kind='distribution'),# noqa: E501
- 'openwrt_routing': FeedInfo(url='http://downloads ... /i386_pentium/routing', fmt='src/gz', kind='distribution'),# noqa: E501
- 'openwrt_telephony': FeedInfo(url='http://downloads ... /i386_pentium/telephony', fmt='src/gz', kind='distribution') # noqa: E501
+ 'openwrt_base': OpkgFeedInfo(url='http://downloads ... /i386_pentium/base', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_core': OpkgFeedInfo(url='http://downloads ... /x86/geode/packages', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_luci': OpkgFeedInfo(url='http://downloads ... /i386_pentium/luci', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_packages': OpkgFeedInfo(url='http://downloads ... /i386_pentium/packages', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_routing': OpkgFeedInfo(url='http://downloads ... /i386_pentium/routing', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_telephony': OpkgFeedInfo(url='http://downloads ... /i386_pentium/telephony', fmt='src/gz', kind='distribution') # noqa: E501
 }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgInstallableArchitectures`
 
-    host.get_fact(OpkgInstallableArchitectures)
+### `openwrt.opkg.OpkgInstallableArchitectures`
+
+    host.get_fact(opkg.OpkgInstallableArchitectures)
 
 Returns a dictionary containing the currently installable architectures for this system along
 with their priority:
@@ -9800,12 +10091,16 @@ with their priority:
  }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgPackages`
 
-    host.get_fact(OpkgPackages)
+### `openwrt.opkg.OpkgPackages`
 
-Returns a dict of installed opkg packages:
+    host.get_fact(opkg.OpkgPackages)
+
+Returns a dictionary of installed `opkg` packages:
 
 ```python
 {
@@ -9814,12 +10109,16 @@ Returns a dict of installed opkg packages:
 }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgUpgradeablePackages`
 
-    host.get_fact(OpkgUpgradeablePackages)
+### `openwrt.opkg.OpkgUpgradeablePackages`
 
-Returns a dict of installed and upgradable opkg packages:
+    host.get_fact(opkg.OpkgUpgradeablePackages)
+
+Returns a dict of installed and upgradable `opkg` packages:
 
 ```python
 {
@@ -9828,6 +10127,54 @@ Returns a dict of installed and upgradable opkg packages:
 }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
+
+
+---
+
+## Facts: opkg
+
+Source: https://docs.pyinfra.com/en/latest/facts/opkg.html
+
+!!! warning
+    This module is deprecated and will be removed in future version of pyinfra.
+    Use [openwrt.opkg](../operations/openwrt.md) or [openwrt.packages](../operations/openwrt.md)
+    instead.
+
+Gather the information provided by
+[opkg](https://openwrt.org/docs/guide-user/additional-software/opkg) on OpenWrt systems:
+
+### `opkg.OpkgConf`
+
+    host.get_fact(OpkgConf)
+
+See [openwrt.opkg.OpkgConf](../facts/openwrt.md#openwrt-opkg.OpkgConf) for details.
+
+### `opkg.OpkgFeeds`
+
+    host.get_fact(OpkgFeeds)
+
+See [openwrt.opkg.OpkgFeeds](../facts/openwrt.md#openwrt-opkg.OpkgFeeds) for details.
+
+### `opkg.OpkgInstallableArchitectures`
+
+    host.get_fact(OpkgInstallableArchitectures)
+
+See [openwrt.opkg.OpkgInstallableArchitectures](../facts/openwrt.md#openwrt-opkg.OpkgInstallableArchitectures) for details.
+
+### `opkg.OpkgPackages`
+
+    host.get_fact(OpkgPackages)
+
+See [openwrt.opkg.OpkgPackages](../facts/openwrt.md#openwrt-opkg.OpkgPackages) for details.
+
+### `opkg.OpkgUpgradeablePackages`
+
+    host.get_fact(OpkgUpgradeablePackages)
+
+See [openwrt.opkg.OpkgUpgradeablePackages](../facts/openwrt.md#openwrt-opkg.OpkgUpgradeablePackages) for details.
 
 ---
 

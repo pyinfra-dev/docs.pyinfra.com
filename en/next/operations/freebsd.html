@@ -1209,6 +1209,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -1220,6 +1225,113 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-freebsd_update.update" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.freebsd_update.update</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-pkg.autoremove" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.pkg.autoremove</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-pkg.clean" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.pkg.clean</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-pkg.install" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.pkg.install</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-pkg.remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.pkg.remove</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-pkg.update" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.pkg.update</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-pkg.upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.pkg.upgrade</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-service.service" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.service.service</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#freebsd-sysrc.sysrc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>freebsd.sysrc.sysrc</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -1251,6 +1363,240 @@
 
 
 <h1 id="freebsd-operations">freebsd Operations<a class="headerlink" href="#freebsd-operations" title="Permanent link">&para;</a></h1>
+<p>Facts used in these operations: <a href="../facts/freebsd.html#freebsd-PkgPackage"><code>freebsd.PkgPackage</code></a>, <a href="../facts/freebsd.html#freebsd-ServiceScript"><code>freebsd.ServiceScript</code></a>, <a href="../facts/freebsd.html#freebsd-ServiceStatus"><code>freebsd.ServiceStatus</code></a>, <a href="../facts/freebsd.html#freebsd-Sysrc"><code>freebsd.Sysrc</code></a>.</p>
+<h2 id="freebsd-freebsd_update.update"><code>freebsd.freebsd_update.update</code><a class="headerlink" href="#freebsd-freebsd_update.update" title="Permanent link">&para;</a></h2>
+<p>Based on the currently installed world and the configuration options set, fetch all available binary updates and install them.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">freebsd_update</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>         <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>         <span class="n">basedir</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>         <span class="n">workdir</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>         <span class="n">conffile</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>         <span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>         <span class="n">key</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>         <span class="n">currently_running</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>         <span class="n">server</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>force</strong>: See <code>-F</code> in <code>freebsd-update(8)</code>.</li>
+<li><strong>basedir</strong>: See <code>-b</code> in <code>freebsd-update(8)</code>.</li>
+<li><strong>workdir</strong>: See <code>-d</code> in <code>freebsd-update(8)</code>.</li>
+<li><strong>conffile</strong>: See <code>-f</code> in <code>freebsd-update(8)</code>.</li>
+<li><strong>jail</strong>: See <code>-j</code> in <code>freebsd-update(8)</code>.</li>
+<li><strong>key</strong>: See <code>-k</code> in <code>freebsd-update(8)</code>.</li>
+<li><strong>currently_running</strong>: See <code>--currently-running</code> in <code>freebsd-update(8)</code>.</li>
+<li><strong>server</strong>: See <code>-s</code> in <code>freebsd-update(8)</code>.</li>
+</ul>
+<p><strong>Example:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">freebsd_update</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-pkg.autoremove"><code>freebsd.pkg.autoremove</code><a class="headerlink" href="#freebsd-pkg.autoremove" title="Permanent link">&para;</a></h2>
+<p>Remove orphan packages.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">pkg</span><span class="o">.</span><span class="n">autoremove</span><span class="p">(</span><span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>jail</strong>: See <code>-j</code> in <code>pkg(8)</code>.</li>
+</ul>
+<p><strong>Example:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">pkg</span><span class="o">.</span><span class="n">autoremove</span><span class="p">()</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-pkg.clean"><code>freebsd.pkg.clean</code><a class="headerlink" href="#freebsd-pkg.clean" title="Permanent link">&para;</a></h2>
+<p>Clean the local cache of fetched remote packages.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">pkg</span><span class="o">.</span><span class="n">clean</span><span class="p">(</span><span class="n">all_pkg</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>all_pkg</strong>: See <code>-a</code> in <code>pkg-clean(8)</code>.</li>
+<li><strong>jail</strong>: See <code>-j</code> in <code>pkg(8)</code>.</li>
+</ul>
+<p><strong>Example:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">pkg</span><span class="o">.</span><span class="n">clean</span><span class="p">(</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">all_pkg</span><span class="o">=</span><span class="kc">True</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-pkg.install"><code>freebsd.pkg.install</code><a class="headerlink" href="#freebsd-pkg.install" title="Permanent link">&para;</a></h2>
+<p>Install packages from remote packages repositories or local archives.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">pkg</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="n">package</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">reponame</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>package</strong>: Package to install.</li>
+<li><strong>jail</strong>: See <code>-j</code> in <code>pkg(8)</code>.</li>
+<li><strong>reponame</strong>: See <code>-r</code> in <code>pkg-install(8)</code>.</li>
+</ul>
+<p><strong>Example:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">pkg</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="s2">"nginx"</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-pkg.remove"><code>freebsd.pkg.remove</code><a class="headerlink" href="#freebsd-pkg.remove" title="Permanent link">&para;</a></h2>
+<p>Deletes packages from the database and the system.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">pkg</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">package</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>package</strong>: Package to remove.</li>
+<li><strong>jail</strong>: See <code>-j</code> in <code>pkg(8)</code>.</li>
+</ul>
+<p><strong>Example:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">pkg</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"nginx"</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-pkg.update"><code>freebsd.pkg.update</code><a class="headerlink" href="#freebsd-pkg.update" title="Permanent link">&para;</a></h2>
+<p>Update the local catalogues of the enabled package repositories.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">pkg</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">reponame</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>jail</strong>: See <code>-j</code> in <code>pkg(8)</code>.</li>
+<li><strong>force</strong>: See <code>-f</code> in <code>pkg-update(8)</code>.</li>
+<li><strong>reponame</strong>: See <code>-r</code> in <code>pkg-update(8)</code></li>
+</ul>
+<p><strong>Examples:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># host</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="n">pkg</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># jail</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">pkg</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    <span class="n">jail</span><span class="o">=</span><span class="s2">"nginx"</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-pkg.upgrade"><code>freebsd.pkg.upgrade</code><a class="headerlink" href="#freebsd-pkg.upgrade" title="Permanent link">&para;</a></h2>
+<p>Perform upgrades of package software distributions.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">pkg</span><span class="o">.</span><span class="n">upgrade</span><span class="p">(</span><span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">reponame</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>jail</strong>: See <code>-j</code> in <code>pkg(8)</code>.</li>
+<li><strong>force</strong>: See <code>-f</code> in <code>pkg-upgrade(8)</code>.</li>
+<li><strong>reponame</strong>: See <code>-r</code> in <code>pkg-upgrade(8)</code>.</li>
+</ul>
+<p><strong>Examples:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># host</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">pkg</span><span class="o">.</span><span class="n">upgrade</span><span class="p">()</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># jail</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">pkg</span><span class="o">.</span><span class="n">upgrade</span><span class="p">(</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="n">jail</span><span class="o">=</span><span class="s2">"nginx"</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-service.service"><code>freebsd.service.service</code><a class="headerlink" href="#freebsd-service.service" title="Permanent link">&para;</a></h2>
+<p>Control (start/stop/etc.) <code>rc(8)</code> scripts.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">service</span><span class="o">.</span><span class="n">service</span><span class="p">(</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>         <span class="n">srvname</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>         <span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>         <span class="n">srvstate</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'started'</span><span class="p">,</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>         <span class="n">command</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>         <span class="n">environment</span><span class="p">:</span> <span class="s1">'list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>         <span class="n">verbose</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>srvname</strong>: Service.</li>
+<li><strong>jail</strong>: See <code>-j</code> in <code>service(8)</code>.</li>
+<li><strong>srvstate</strong>: Desire state of the service.</li>
+<li><strong>command</strong>: When <code>srvstate</code> is <code>custom</code>, the command to execute.</li>
+<li><strong>environment</strong>: See <code>-E</code> in <code>service(8)</code>.</li>
+<li><strong>verbose</strong>: See <code>-v</code> in <code>service(8)</code>.</li>
+</ul>
+<p>States:
+    There are a few states you can use to manipulate the service:</p>
+<div class="language-text highlight"><pre><span></span><code>- started: The service must be started.
+- stopped: The service must be stopped.
+- restarted: The service must be restarted.
+- reloaded: The service must be reloaded.
+- custom: Run a custom command for this service.
+</code></pre></div>
+<p><strong>Examples:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Start a service.</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">service</span><span class="o">.</span><span class="n">service</span><span class="p">(</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="s2">"beanstalkd"</span><span class="p">,</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="n">srvstate</span><span class="o">=</span><span class="s2">"started"</span>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="p">)</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Execute a custom command.</span>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="n">service</span><span class="o">.</span><span class="n">service</span><span class="p">(</span>
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    <span class="s2">"sopel"</span><span class="p">,</span>
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    <span class="n">srvstate</span><span class="o">=</span><span class="s2">"custom"</span><span class="p">,</span>
+</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>    <span class="n">command</span><span class="o">=</span><span class="s2">"configure"</span>
+</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
+<h2 id="freebsd-sysrc.sysrc"><code>freebsd.sysrc.sysrc</code><a class="headerlink" href="#freebsd-sysrc.sysrc" title="Permanent link">&para;</a></h2>
+<p>Safely edit system rc files.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">freebsd</span><span class="o">.</span><span class="n">sysrc</span><span class="o">.</span><span class="n">sysrc</span><span class="p">(</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>         <span class="n">parameter</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>         <span class="n">value</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>         <span class="n">jail</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>         <span class="n">command</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'set'</span><span class="p">,</span>
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>         <span class="n">overwrite</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>parameter</strong>: Parameter to manipulate.</li>
+<li><strong>value</strong>: Value, if the parameter requires it.</li>
+<li><strong>jail</strong>: See <code>-j</code> in <code>sysrc(8)</code>.</li>
+<li><strong>command</strong>: Desire state of the parameter.</li>
+<li><strong>overwrite</strong>: Overwrite the value of the parameter when <code>command</code> is set to <code>set</code>.</li>
+</ul>
+<p>Commands:
+    There are a few commands you can use to manipulate the rc file:</p>
+<div class="language-text highlight"><pre><span></span><code>- add: Adds the value to the parameter.
+- sub: Delete the parameter value.
+- set: Change the parameter value. If the parameter already has a value
+       set, the changes will not be applied unless `overwrite` is set
+       to `True`.
+- del: Delete the parameter.
+</code></pre></div>
+<p><strong>Example:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">sysrc</span><span class="o">.</span><span class="n">sysrc</span><span class="p">(</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>    <span class="s2">"beanstalkd_enable"</span><span class="p">,</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>    <span class="s2">"YES"</span><span class="p">,</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>    <span class="n">command</span><span class="o">=</span><span class="s2">"set"</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
 
 
 
