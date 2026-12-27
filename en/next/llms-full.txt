@@ -6645,9 +6645,13 @@ The Python module allows you to execute Python code within the context of a depl
 
 ### `python.call(function: 'Callable', *args, **kwargs)`
 
-_Stateless:_ This operation always executes commands and is not idempotent.
+_Stateless:_ This operation will always execute the function and report a change unless the function returns ``False``.
 
 Execute a Python function within a deploy.
+
+Returning `False` from the function marks the operation as having made no
+changes. Returning `True`, `None`, or any other value marks it as changed.
+Raising an exception marks the operation as failed.
 
 + function: the function to execute
 + args: arguments to pass to the function
