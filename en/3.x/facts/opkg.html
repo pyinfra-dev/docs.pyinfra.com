@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -18,11 +20,12 @@
       
       
       
+      
         
       
       
       <link rel="icon" href="../static/logo_small.png">
-      <meta name="generator" content="zensical-0.1.1">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -59,7 +63,7 @@
     
       <link rel="stylesheet" href="../assets/pyinfra.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
     
       
@@ -1315,78 +1319,35 @@
 
 
 <h1 id="opkg-facts">opkg Facts<a class="headerlink" href="#opkg-facts" title="Permanent link">&para;</a></h1>
-<p>Gather the information provided by <code>opkg</code> on OpenWrt systems:
-    + <code>opkg</code> configuration
-    + feeds configuration
-    + list of installed packages
-    + list of packages with available upgrades</p>
-<p>See <a href="https://openwrt.org/docs/guide-user/additional-software/opkg">https://openwrt.org/docs/guide-user/additional-software/opkg</a></p>
-<p><strong>Note:</strong> as of OpenWrt Release <code>2025.12</code>_, OpenWrt uses <code>apk</code>.</p>
-<p>.. _2025.12: <a href="https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk">https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk</a></p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>This module is deprecated and will be removed in future version of pyinfra.
+Use <a href="../operations/openwrt.html">openwrt.opkg</a> or <a href="../operations/openwrt.html">openwrt.packages</a>
+instead.</p>
+</div>
+<p>Gather the information provided by
+<a href="https://openwrt.org/docs/guide-user/additional-software/opkg">opkg</a> on OpenWrt systems:</p>
 <p>See also: <a href="../operations/opkg.html">operations/opkg</a>.</p>
 <h2 id="opkg-OpkgConf"><code>opkg.OpkgConf</code><a class="headerlink" href="#opkg-OpkgConf" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgConf</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Returns a NamedTuple with the current configuration:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">ConfInfo</span><span class="p">(</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">paths</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="s2">"root"</span><span class="p">:</span> <span class="s2">"/"</span><span class="p">,</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="s2">"ram"</span><span class="p">:</span> <span class="s2">"/tmp"</span><span class="p">,</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="p">},</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">list_dir</span> <span class="o">=</span> <span class="s2">"/opt/opkg-lists"</span><span class="p">,</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">options</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="s2">"overlay_root"</span><span class="p">:</span> <span class="s2">"/overlay"</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="p">},</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">arch_cfg</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="s2">"all"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="s2">"noarch"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="s2">"i386_pentium"</span><span class="p">:</span> <span class="mi">10</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="p">}</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="p">)</span>
-</span></code></pre></div>
+<p>See <a href="../facts/openwrt.html#openwrt-opkg.OpkgConf">openwrt.opkg.OpkgConf</a> for details.</p>
 <h2 id="opkg-OpkgFeeds"><code>opkg.OpkgFeeds</code><a class="headerlink" href="#opkg-OpkgFeeds" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgFeeds</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgFeeds</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Returns a dictionary containing the information for the distribution-provided and
-custom opkg feeds:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a> <span class="s1">'openwrt_base'</span><span class="p">:</span> <span class="n">FeedInfo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s1">'http://downloads ... /i386_pentium/base'</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s1">'src/gz'</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">'distribution'</span><span class="p">),</span> <span class="c1"># noqa: E501</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a> <span class="s1">'openwrt_core'</span><span class="p">:</span> <span class="n">FeedInfo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s1">'http://downloads ... /x86/geode/packages'</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s1">'src/gz'</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">'distribution'</span><span class="p">),</span> <span class="c1"># noqa: E501</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a> <span class="s1">'openwrt_luci'</span><span class="p">:</span> <span class="n">FeedInfo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s1">'http://downloads ... /i386_pentium/luci'</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s1">'src/gz'</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">'distribution'</span><span class="p">),</span><span class="c1"># noqa: E501</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a> <span class="s1">'openwrt_packages'</span><span class="p">:</span> <span class="n">FeedInfo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s1">'http://downloads ... /i386_pentium/packages'</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s1">'src/gz'</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">'distribution'</span><span class="p">),</span><span class="c1"># noqa: E501</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a> <span class="s1">'openwrt_routing'</span><span class="p">:</span> <span class="n">FeedInfo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s1">'http://downloads ... /i386_pentium/routing'</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s1">'src/gz'</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">'distribution'</span><span class="p">),</span><span class="c1"># noqa: E501</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a> <span class="s1">'openwrt_telephony'</span><span class="p">:</span> <span class="n">FeedInfo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s1">'http://downloads ... /i386_pentium/telephony'</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s1">'src/gz'</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">'distribution'</span><span class="p">)</span> <span class="c1"># noqa: E501</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
-</span></code></pre></div>
+<p>See <a href="../facts/openwrt.html#openwrt-opkg.OpkgFeeds">openwrt.opkg.OpkgFeeds</a> for details.</p>
 <h2 id="opkg-OpkgInstallableArchitectures"><code>opkg.OpkgInstallableArchitectures</code><a class="headerlink" href="#opkg-OpkgInstallableArchitectures" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgInstallableArchitectures</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgInstallableArchitectures</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Returns a dictionary containing the currently installable architectures for this system along
-with their priority:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  <span class="s1">'all'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="s1">'i386_pentium'</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  <span class="s1">'noarch'</span><span class="p">:</span> <span class="mi">1</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a> <span class="p">}</span>
-</span></code></pre></div>
+<p>See <a href="../facts/openwrt.html#openwrt-opkg.OpkgInstallableArchitectures">openwrt.opkg.OpkgInstallableArchitectures</a> for details.</p>
 <h2 id="opkg-OpkgPackages"><code>opkg.OpkgPackages</code><a class="headerlink" href="#opkg-OpkgPackages" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgPackages</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgPackages</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Returns a dict of installed opkg packages:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  <span class="s1">'package_name'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'version'</span><span class="p">],</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="o">...</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">}</span>
-</span></code></pre></div>
+<p>See <a href="../facts/openwrt.html#openwrt-opkg.OpkgPackages">openwrt.opkg.OpkgPackages</a> for details.</p>
 <h2 id="opkg-OpkgUpgradeablePackages"><code>opkg.OpkgUpgradeablePackages</code><a class="headerlink" href="#opkg-OpkgUpgradeablePackages" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgUpgradeablePackages</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">OpkgUpgradeablePackages</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Returns a dict of installed and upgradable opkg packages:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  <span class="s1">'package_name'</span><span class="p">:</span> <span class="p">(</span><span class="n">installed</span><span class="o">=</span><span class="s1">'1.2.3'</span><span class="p">,</span> <span class="n">available</span><span class="o">=</span><span class="s1">'1.2.8'</span><span class="p">)</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  <span class="o">...</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="p">}</span>
-</span></code></pre></div>
+<p>See <a href="../facts/openwrt.html#openwrt-opkg.OpkgUpgradeablePackages">openwrt.opkg.OpkgUpgradeablePackages</a> for details.</p>
 
 
 
@@ -1453,7 +1414,8 @@ with their priority:</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.sections","navigation.top","navigation.tracking","toc.follow","content.code.copy","content.code.annotate"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>

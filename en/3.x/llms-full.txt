@@ -19,8 +19,9 @@ orphan: true
 
 ### Python Version Requirements
 
-- Python 3.10 or later is required
-- pyinfra 3.5.1+ supports Python 3.10, 3.11, 3.12 and 3.13
+- Python 3.11 or later is required
+- pyinfra supports Python 3.11 through 3.15
+- Older pyinfra 3.x releases also support Python 3.10
 - You can check your Python version with:
 
   ```sh
@@ -47,7 +48,7 @@ Now you can install pyinfra as a tool, or add it to your project's dependencies.
    ```sh
    # install pyinfra
    uv tool install pyinfra
-   
+
    # verify installation
    pyinfra --version
    ```
@@ -57,14 +58,14 @@ Now you can install pyinfra as a tool, or add it to your project's dependencies.
    ```sh
    # add pyinfra to your project dependencies
    uv add pyinfra
-   
+
    # verify installation
    uv run pyinfra --version
    ```
 
 ### Using pipx
 
-First install [pipx](https://pipx.pypa.io/stable/installation/) if you haven't already.
+First install [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) if you haven't already.
 
 #### Install pyinfra via pipx
 
@@ -701,6 +702,50 @@ config.SUDO = True
 
     See [Global Arguments](arguments.md) for the full list of settings that can be set on `config`.
 
+### Customizing Jinja templates
+
+Set Jinja defaults once in `config.py` (or before template operations in a deploy):
+
+```python
+from pyinfra import config
+
+
+def is_positive(value: int) -> bool:
+    return value > 0
+
+
+config.JINJA_ENV_KWARGS = {"trim_blocks": True}
+config.JINJA_FILTERS = {"shout": str.upper}
+config.JINJA_GLOBALS = {"application": "myapp"}
+config.JINJA_TESTS = {"positive": is_positive}
+```
+
+Templates can then use `{{ application | shout }}` and `{% if count is positive %}`.
+Filters, globals, and tests are registered before compilation and are also available
+to included and imported templates. Jinja's built-in registrations remain available.
+
+Override defaults for an individual template using the matching arguments:
+
+```python
+from pyinfra.operations import files
+
+files.template(
+    src="templates/app.conf.j2",
+    dest="/etc/app.conf",
+    jinja_env_kwargs={"trim_blocks": False},
+    jinja_globals={"application": "another-app"},
+    jinja_filters={"shout": str.capitalize},
+    jinja_tests={"positive": lambda value: value >= 0},
+    count=3,
+)
+```
+
+Each mapping is merged by name, with per-call entries taking precedence. `None` or
+an empty mapping adds no overrides. Variables passed directly to `files.template`
+take precedence over Jinja globals, including the automatic `host`, `state`, and
+`inventory` variables. `JINJA_ENV_KWARGS` accepts Jinja `Environment` constructor
+options; use the separate registration settings for filters, globals, and tests.
+
 ## Retry Functionality
 
 Operations can be configured to retry automatically on failure using retry arguments:
@@ -941,7 +986,7 @@ These variables can then be used in operations:
 from pyinfra import host
 
 git.repo(
-    src="git@github.com:Fizzadar/pyinfra.git",
+    src="git@github.com:pyinfra-dev/pyinfra.git",
     dest=host.data.app_dir,
     user=host.data.app_user,
 )
@@ -1041,7 +1086,7 @@ pyinfra is an extremely powerful tool for ad-hoc execution and management of rem
 
 ## CLI arguments & options
 
-As described in the [getting started page](./getting-started), pyinfra needs an **inventory** and some **operations**. These are used with the CLI as below:
+As described in the [getting started page](./getting-started.md), pyinfra needs an **inventory** and some **operations**. These are used with the CLI as below:
 
 ```sh
 Usage: pyinfra [OPTIONS] INVENTORY OPERATIONS...
@@ -1097,7 +1142,7 @@ pyinfra inventory.py deploy.py --retry 2 --retry-delay 10
 
 ## Inventory
 
-When using pyinfra inventory can be provided directly via the command line or [defined in a file](./inventory-data). Both support the full range of [connectors](./connectors) and multiple hosts. Some CLI examples:
+When using pyinfra inventory can be provided directly via the command line or [defined in a file](./inventory-data.md). Both support the full range of [connectors](./connectors.md) and multiple hosts. Some CLI examples:
 
 ```sh
 # Load inventory hosts from a file
@@ -1219,6 +1264,18 @@ For additional debug info, use one of these options:
 + `--debug-operations` Print operations after generating and exit.
 
 
+## Progress output
+
+On a terminal, deploys show a live progress tree with per-operation and per-host
+status. Set `PYINFRA_PROGRESS=off` to disable the live tree and progress spinners
+and use streaming log output instead:
+
+```sh
+PYINFRA_PROGRESS=off pyinfra inventory.py deploy.py
+```
+
+Non-terminal output, `--json` and `--debug` also use the non-live output paths.
+
 ## JSON output
 
 Pass `--json` to emit machine-readable JSON on stdout instead of the usual pretty printer. This works with `debug-inventory`, `fact`, `--debug-operations`, `--dry` runs and regular deploys so the output can be piped into other tools.
@@ -1252,7 +1309,7 @@ Interactive prompts from deploy code (e.g. `input(...)`) will still block, so av
 
 ### Caveats
 
-+ Inventory `data` is serialised as-is. If a host carries values that are not JSON-serialisable (custom Python objects, sets, datetimes with no encoder, etc.) the command will fail. Use primitive/JSON-friendly types in inventory data when you plan to consume the output.
++ Inventory `data` is serialised as-is. Values with no JSON equivalent are converted: classes are written as `Class: <name>` and other custom Python objects as their `repr()`. Use primitive/JSON-friendly types in inventory data when you plan to consume the output.
 + Log messages and errors are still written to stderr, so redirect with `pyinfra ... --json 2>/dev/null > out.json` if you need stdout to contain only JSON.
 
 
@@ -1649,7 +1706,7 @@ Source: https://docs.pyinfra.com/en/latest/api/deploys.html
 
 Operations in pyinfra execute low-level system tools (filesystem, systemd, package manager, etc). A **deploy** is a higher level abstraction, combining one or more operations together to setup and configure something (docker, certbot, nginx, etc).
 
-Deploys are usually defined by the user (see [Using Operations](../using-operations)). It is also possible to package deploys as Python modules making them reusable and shareable via [pypi](https://pypi.org/). These can then be imported into your own deploy code and utilised.
+Deploys are usually defined by the user (see [Using Operations](../using-operations.md)). It is also possible to package deploys as Python modules making them reusable and shareable via [pypi](https://pypi.org/). These can then be imported into your own deploy code and utilised.
 
 Packaging a deploy essentially requires two changes from the usual deploy code:
 
@@ -1676,17 +1733,17 @@ install_mariadb()
 
 ## Examples
 
-+ [`pyinfra-docker`](https://github.com/Fizzadar/pyinfra-docker) is a basic, no argument deploy that simply installs Docker
++ [`pyinfra-docker`](https://github.com/pyinfra-dev/pyinfra-docker) is a basic, no argument deploy that simply installs Docker
 + [`pyinfra-prometheus`](https://github.com/grantstephens/pyinfra-prometheus) is a more complex package containing multiple deploys that can be used to install Prometheus instances and various exporter services
 
 ## Global Arguments
 
-Deploys accept the same [global arguments as operations](../arguments) and they apply to every operation call within that deploy. Taking the above example:
+Deploys accept the same [global arguments as operations](../arguments.md) and they apply to every operation call within that deploy. Taking the above example:
 
 
 ```py
 from packaged_deploy import install_mariadb
-install_mariadb(sudo=True)
+install_mariadb(_sudo=True)
 ```
 
 ## Data in Deploys
@@ -1718,7 +1775,7 @@ Source: https://docs.pyinfra.com/en/latest/api/operations.html
 
 # Writing Operations
 
-[Operations](../operations) are defined as Python functions. They are passed the current deploy state, the target host, and any operation arguments. Operation functions read state from the host, compare it to the arguments, and yield commands.
+[Operations](../operations.md) are defined as Python functions. They are passed the current deploy state, the target host, and any operation arguments. Operation functions read state from the host, compare it to the arguments, and yield commands.
 
 ## Input: arguments
 
@@ -1810,7 +1867,7 @@ Source: https://docs.pyinfra.com/en/latest/api/facts.html
 
 # Writing Facts
 
-[Facts](../facts) are written as Python classes. They provide a ``command`` (as either a string or method)
+[Facts](../facts.md) are written as Python classes. They provide a ``command`` (as either a string or method)
 and a ``process`` function. The command is executed on the target host and the output
 passed (as a ``list`` of lines) to the ``process`` handler to generate fact data. Facts can output anything, normally a ``list`` or ``dict``.
 
@@ -2015,7 +2072,7 @@ Source: https://docs.pyinfra.com/en/latest/api/connectors.html
 
 # Writing Connectors
 
-[Connectors](../connectors) enable pyinfra to directly integrate with other tools and systems. Connectors are written as Python classes.
+[Connectors](../connectors.md) enable pyinfra to directly integrate with other tools and systems. Connectors are written as Python classes.
 
 Connectors come in three variations:
 
@@ -2145,7 +2202,7 @@ class MyConnector(BaseConnector):
 
 ## Where to make changes
 
-Connectors enable pyinfra to expand work done [in its 5 stages](../deploy-process) by providing methods which can be called at
+Connectors enable pyinfra to expand work done [in its 5 stages](../deploy-process.md) by providing methods which can be called at
 appropriate times.
 
 To hook in to the various steps with the methods outlined below.
@@ -2467,7 +2524,7 @@ def mydeploy():
 
 ## Upgrading pyinfra from ``0.x`` -> ``1.x``
 
-The move to `v1` removes a lot of old legacy functionality in pyinfra - there will be warnings written to the user in CLI mode if any of these are encountered. The full list can be seen [on the changelog](https://github.com/Fizzadar/pyinfra/blob/master/CHANGELOG.md#v1). In addition to these removals, `v1` brings a few major changes and deprecates the old methods. Again, pyinfra will output warnings when these are encountered, and support will be removed in `v2`.
+The move to `v1` removes a lot of old legacy functionality in pyinfra - there will be warnings written to the user in CLI mode if any of these are encountered. The full list can be seen [on the changelog](https://github.com/pyinfra-dev/pyinfra/blob/1.x/CHANGELOG.md#v10). In addition to these removals, `v1` brings a few major changes and deprecates the old methods. Again, pyinfra will output warnings when these are encountered, and support will be removed in `v2`.
 
 ### Rename the modules module
 
@@ -2591,10 +2648,10 @@ Third party pull requests help expand pyinfra's functionality and are essential 
 
 ## Guides
 
-+ [How to write operations](api/operations)
-+ [How to write facts](api/facts)
-+ [How to write connectors](api/connectors) - note that new connectors **will not be merged to pyinfra**, instead they should be provided as a separate installable package. PR's that link to these packages in the docs very welcome.
-+ Low level [API reference](api/reference) - this is pyinfra's internal APIs and does not come with the same compatibility guarantees as facts & operations - ie expect breaking changes on non-major versions.
++ [How to write operations](api/operations.md)
++ [How to write facts](api/facts.md)
++ [How to write connectors](api/connectors.md) - note that new connectors **will not be merged to pyinfra**, instead they should be provided as a separate installable package. PR's that link to these packages in the docs very welcome.
++ Low level [API reference](api/reference.md) - this is pyinfra's internal APIs and does not come with the same compatibility guarantees as facts & operations - ie expect breaking changes on non-major versions.
 
 ## Branches
 
@@ -2663,10 +2720,10 @@ scripts/dev-format.sh
 Commit messages should follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
 standard. PRs that follow this will be rebased, PRs that do not will be squashed.
 
-The following scopes are (optionally) allowed: `api`, `cli`, `deps`, `operations`, `facts`, `connectors`. 
+The following scopes are (optionally) allowed: `api`, `cli`, `deps`, `operations`, `facts`, `connectors`.
 With the last three an optional sub-scope can be added, ie `operations.docker` or `facts.apt`.
 
-When creating a PR, the last commit message is typically used as the PR title. When merging PRs, 
+When creating a PR, the last commit message is typically used as the PR title. When merging PRs,
 we typically squash all commits into a single commit, and use the PR title as the commit message.
 For this reason, PR titles are linted to check if they follow our commit message conventions.
 
@@ -2688,8 +2745,8 @@ uv run pytest tests/test_facts.py -k "efibootmgr.EFIBootMGR"
 uv run pytest tests/test_operations.py -k "selinux."
 ```
 
-Tests for facts and operations are written in a declarative manner and use the 
-[pyinfra-testing harness](https://github.com/pyinfra-dev/pyinfra-testing). Review the harness README 
+Tests for facts and operations are written in a declarative manner and use the
+[pyinfra-testing harness](https://github.com/pyinfra-dev/pyinfra-testing). Review the harness README
 to understand how tests for facts and operations are written, and how to add new tests.
 
 The test harness can also be used for writing tests for 3rd party facts and operations.
@@ -2750,17 +2807,17 @@ Need a hand with using pyinfra or have some questions? You can find official pyi
 
 ## I think I've got a bug!
 
-+ Please have a quick scan of the [compatibility page](./compatibility) to see if the issue is referenced there
-+ Check [the issue list](https://github.com/Fizzadar/pyinfra/issues) to see if anyone else has this issue
-+ Submit [a new bug report](https://github.com/Fizzadar/pyinfra/issues/new/choose)
++ Please have a quick scan of the [compatibility page](./compatibility.md) to see if the issue is referenced there
++ Check [the issue list](https://github.com/pyinfra-dev/pyinfra/issues) to see if anyone else has this issue
++ Submit [a new bug report](https://github.com/pyinfra-dev/pyinfra/issues/new/choose)
 
 ## I have an idea!
 
-Please consider [submitting a feature request](https://github.com/Fizzadar/pyinfra/issues/new/choose).
+Please consider [submitting a feature request](https://github.com/pyinfra-dev/pyinfra/issues/new/choose).
 
 ## I'd like to contribute!
 
-Fantastic! Please see [the contributing docs](./contributing).
+Fantastic! Please see [the contributing docs](./contributing.md).
 
 ---
 
@@ -2768,17 +2825,23 @@ Fantastic! Please see [the contributing docs](./contributing).
 
 Source: https://docs.pyinfra.com/en/latest/operations/apk.html
 
-Manage apk packages. (Alpine Linux)
+Manage apk packages on Alpine Linux and OpenWrt 25.12 and later.
 
-### `apk.packages(packages: 'str | list[str] | None' = None, present=True, latest=False, update=False, upgrade=False)`
+### `apk.packages(packages: 'str | list[str] | None' = None, present: 'bool' = True, latest: 'bool' = False, update: 'bool' = False, upgrade: 'bool' = False, allow_untrusted: 'bool' = False)`
 
 Add/remove/update apk packages.
 
 + packages: list of packages to ensure
 + present: whether the packages should be installed
-+ latest: whether to upgrade packages without a specified version
++ latest: upgrade installed packages with an available upgrade
 + update: run `apk update` before installing packages
-+ upgrade: run `apk upgrade` before installing packages
++ upgrade: run `apk upgrade` when upgrades are available before installing packages
++ allow_untrusted: pass `--allow-untrusted` to apk, disabling package signature verification
+
+With a versionless request, packages constrained in `/etc/apk/world` are
+kept at their installed version, including with `latest=True`, unless apk
+can upgrade them within their constraint. Requesting
+a different explicit version replaces the pin. Explicit removal is also allowed.
 
 Versions:
     Package versions can be pinned like apk: `<pkg>=<version>`.
@@ -2794,7 +2857,7 @@ apk.packages(
     update=True,
 )
 
-# Install the latest versions of packages (always check)
+# Install the latest versions of packages
 apk.packages(
     name="Install latest Vim",
     packages=["vim"],
@@ -2803,19 +2866,22 @@ apk.packages(
 ```
 
 
-### `apk.update()`
+### `apk.update(allow_untrusted: 'bool' = False)`
 
 _Stateless:_ This operation always executes commands and is not idempotent.
 
 Updates apk repositories.
 
-### `apk.upgrade(available: 'bool' = False)`
++ allow_untrusted: pass `--allow-untrusted` to apk, disabling package signature verification
 
-_Stateless:_ This operation always executes commands and is not idempotent.
+### `apk.upgrade(available: 'bool' = False, allow_untrusted: 'bool' = False)`
 
-Upgrades all apk packages.
+Upgrade all apk packages with an available upgrade.
 
 + available: force all packages to be upgraded (recommended on whole Alpine version upgrades)
++ allow_untrusted: pass `--allow-untrusted` to apk, disabling package signature verification
+
+With `available=True`, always run apk to allow repository downgrades.
 
 ---
 
@@ -2956,13 +3022,15 @@ apt.key(
 ```
 
 
-### `apt.packages(packages: 'str | list[str] | None' = None, present=True, latest=False, update=False, cache_time: 'int | None' = None, upgrade=False, force=False, no_recommends=False, allow_downgrades=False, purge=False, extra_install_args: 'str | None' = None, extra_uninstall_args: 'str | None' = None, wait_for_lock: 'bool | int' = False)`
+### `apt.packages(packages: 'str | list[str] | None' = None, present=True, latest=False, update=False, cache_time: 'int | None' = None, upgrade=False, force=False, no_recommends=False, allow_downgrades=False, purge=False, extra_install_args: 'str | None' = None, extra_uninstall_args: 'str | None' = None, wait_for_lock: 'bool | int' = False, only_upgrade: 'bool' = False)`
 
 Install/remove/update packages & update apt.
 
 + packages: list of packages to ensure
 + present: whether the packages should be installed
 + latest: whether to upgrade packages without a specified version
++ only_upgrade: with `present=True`, skip missing packages and upgrade installed packages
+  (implies `latest=True` for packages without a version)
 + update: run `apt update` before installing packages
 + cache_time: when used with `update`, cache for this many seconds
 + upgrade: run `apt upgrade` before installing packages
@@ -3377,7 +3445,6 @@ Add/remove/update crontab entries.
 + present: whether this cron command should exist
 + user: the user whose crontab to manage
 + cron_name: name the cronjob so future changes to the command will overwrite
-+ modify_cron_name: modify the cron name
 + minute: which minutes to execute the cron
 + hour: which hours to execute the cron
 + month: which months to execute the cron
@@ -3387,9 +3454,9 @@ Add/remove/update crontab entries.
 + interpolate_variables: whether to interpolate variables in `command`
 
 Cron commands:
-    Unless `name` is specified the command is used to identify crontab entries.
+    Unless `cron_name` is specified the command is used to identify crontab entries.
     This means commands must be unique within a given users crontab. If you require
-    multiple identical commands, provide a different name argument for each.
+    multiple identical commands, provide a different `cron_name` for each.
 
 Cron schedule:
     The values for `minute`, `hour`, `month`, `day_of_week`,
@@ -3465,21 +3532,26 @@ dnf.key(
 ```
 
 
-### `dnf.module(module: 'str', stream: 'str | None' = None, enabled: 'bool' = True)`
+### `dnf.module(module: 'str', stream: 'str | None' = None, enabled: 'bool' = True, switch: 'bool' = False)`
 
 Manage a dnf module (application stream).
 
 + module: name of the dnf module
 + stream: name of the stream, required when `enabled=True`, ignored               when `enabled=False`
 + enabled: `True` (default) to enable the stream, `False` to disable the module
++ switch: switch to `stream` when another stream of the module is enabled,               ignored when `enabled=False`
 
 Application streams let you install multiple parallel versions of the same
 component. Only one stream of a module can be enabled at a time.
 
 Stream switching:
     `dnf module enable` will refuse to switch streams when packages from
-    the currently-active stream are installed. In that case, remove the
-    installed packages (or `dnf module reset`) before switching.
+    the currently-active stream are installed. Pass `switch=True` to run
+    `dnf module switch-to` instead, which enables the new stream and moves
+    the installed packages over to it. This replaces installed packages with
+    the versions from the new stream, so it is off by default.
+
+    `dnf module switch-to` is not available in dnf5.
 
 **Examples:**
 
@@ -3491,6 +3563,15 @@ dnf.module(
     name="Enable PostgreSQL 16 module stream",
     module="postgresql",
     stream="16",
+    _sudo=True,
+)
+
+# Switch an already enabled module to another stream
+dnf.module(
+    name="Switch the PHP module to the remi-8.4 stream",
+    module="php",
+    stream="remi-8.4",
+    switch=True,
     _sudo=True,
 )
 
@@ -3513,8 +3594,8 @@ Install/remove/update dnf packages & updates.
 + latest: whether to upgrade packages without a specified version
 + update: run `dnf update` before installing packages
 + clean: run `dnf clean` before installing packages
-+ nobest: add the no best option to install
-+ extra_install_args: additional arguments to the dnf install command
++ nobest: add the no best option to install and update
++ extra_install_args: additional arguments to the dnf install and update commands
 + extra_uninstall_args: additional arguments to the dnf uninstall command
 
 Versions:
@@ -3579,7 +3660,7 @@ dnf.repo(
 Add/remove `.rpm` file packages.
 
 + src: filename or URL of the `.rpm` package
-+ present: whether ore not the package should exist on the system
++ present: whether or not the package should exist on the system
 
 URL sources with `present=False`:
     If the `.rpm` file isn't downloaded, pyinfra can't remove any existing
@@ -3963,7 +4044,7 @@ docker.logout(name="Log out of Docker Hub")
 ```
 
 
-### `docker.network(network: 'str', driver: 'str' = '', gateway: 'str' = '', ip_range: 'str' = '', ipam_driver: 'str' = '', subnet: 'str' = '', scope: 'str' = '', aux_addresses: 'dict[str, str] | None' = None, opts: 'list[str] | None' = None, ipam_opts: 'list[str] | None' = None, labels: 'list[str] | None' = None, ingress: 'bool' = False, attachable: 'bool' = False, present: 'bool' = True)`
+### `docker.network(network: 'str', driver: 'str' = '', gateway: 'str' = '', ip_range: 'str' = '', ipam_driver: 'str' = '', subnet: 'str' = '', scope: 'str' = '', aux_addresses: 'dict[str, str] | None' = None, opts: 'list[str] | None' = None, ipam_opts: 'list[str] | None' = None, labels: 'list[str] | None' = None, ingress: 'bool' = False, attachable: 'bool' = False, present: 'bool' = True, internal: 'bool' = False)`
 
 Manage docker networks
 
@@ -3981,6 +4062,9 @@ Manage docker networks
 + ingress: Create swarm routing-mesh network
 + attachable: Enable manual container attachment
 + present: whether the Docker network should exist
++ internal: restrict external connectivity for the network
+
+Existing networks are not reconfigured when their options differ.
 
 **Examples:**
 
@@ -4082,7 +4166,7 @@ Source: https://docs.pyinfra.com/en/latest/operations/files.html
 
 The files operations handles filesystem state, file uploads and template generation.
 
-### `files.block(path: 'str', content: 'str | list[str] | None' = None, present=True, line: 'str | None' = None, backup=False, escape_regex_characters=False, try_prevent_shell_expansion=False, before=False, after=False, marker: 'str | None' = None, begin: 'str | None' = None, end: 'str | None' = None, preserve_meta: 'bool' = True)`
+### `files.block(path: 'str', content: 'str | list[str] | None' = None, present=True, line: 'str | None' = None, backup: 'bool | str | None' = False, escape_regex_characters=False, try_prevent_shell_expansion=False, before=False, after=False, marker: 'str | None' = None, begin: 'str | None' = None, end: 'str | None' = None, preserve_meta: 'bool' = True)`
 
 Ensure content, surrounded by the appropriate markers, is present (or not) in the file.
 
@@ -4353,7 +4437,7 @@ files.get(
 ```
 
 
-### `files.line(path: 'str', line: 'str', present=True, replace: 'str | None' = None, flags: 'list[str] | None' = None, backup=False, interpolate_variables=False, escape_regex_characters=False, ensure_newline=False, extended_regex=False)`
+### `files.line(path: 'str', line: 'str', present=True, replace: 'str | None' = None, flags: 'list[str] | None' = None, backup: 'bool | str | None' = False, interpolate_variables=False, escape_regex_characters=False, ensure_newline=False, extended_regex=False)`
 
 Ensure lines in files using grep to locate and sed to replace.
 
@@ -4575,7 +4659,7 @@ Rename a remote file/directory/link to a new path
 + dest: new path for `src`
 + overwrite: whether to overwrite dest, if present
 
-### `files.replace(path: 'str', text: 'str | None' = None, replace: 'str | None' = None, flags: 'list[str] | None' = None, backup=False, interpolate_variables=False, extended_regex=False, match=None)`
+### `files.replace(path: 'str', text: 'str | None' = None, replace: 'str | None' = None, flags: 'list[str] | None' = None, backup: 'bool | str | None' = False, interpolate_variables=False, extended_regex=False, match=None)`
 
 Replace contents of a file using `sed`.
 
@@ -4683,7 +4767,7 @@ Symlinks:
     preserving the link target as-is (relative or absolute). Symlinked directories are not
     traversed. When `delete=True`, remote symlinks not present locally are also removed.
 
-### `files.template(src: 'str | IO[Any]', dest: 'str', user: 'str | None' = None, group: 'str | None' = None, mode: 'int | str | None' = None, create_remote_dir: 'bool' = True, jinja_env_kwargs: 'dict[str, Any] | None' = None, **data)`
+### `files.template(src: 'str | IO[Any]', dest: 'str', user: 'str | None' = None, group: 'str | None' = None, mode: 'int | str | None' = None, create_remote_dir: 'bool' = True, jinja_env_kwargs: 'dict[str, Any] | None' = None, jinja_filters: 'dict[str, Callable[..., Any]] | None' = None, jinja_globals: 'dict[str, Any] | None' = None, jinja_tests: 'dict[str, Callable[..., Any]] | None' = None, **data)`
 
 Generate a template using jinja2 and write it to the remote system.
 
@@ -4694,6 +4778,9 @@ Generate a template using jinja2 and write it to the remote system.
 + mode: permissions of the files
 + create_remote_dir: create the remote directory if it doesn't exist
 + jinja_env_kwargs: keyword arguments to be passed into the jinja Environment()
++ jinja_filters: custom jinja filters, overriding config.JINJA_FILTERS by name
++ jinja_globals: custom jinja globals, overriding config.JINJA_GLOBALS by name
++ jinja_tests: custom jinja tests, overriding config.JINJA_TESTS by name
 
 `create_remote_dir`:
     If the remote directory does not exist it will be created using the same
@@ -4704,6 +4791,13 @@ Generate a template using jinja2 and write it to the remote system.
     To have more control over how jinja2 renders your template, you can pass
     a dict with arguments that will be passed as keyword args to the jinja2
     `Environment() <https://jinja.palletsprojects.com/en/3.0.x/api/#jinja2.Environment>`_.
+    These override matching entries in `config.JINJA_ENV_KWARGS`.
+
+`jinja_filters`, `jinja_globals`, and `jinja_tests`:
+    Registrations are merged with their corresponding config defaults before
+    compiling the template, preserving jinja's built-ins. Per-call entries win
+    by name; empty dictionaries add no overrides. Variables passed as render
+    data take precedence over globals.
 
 The `host`, `state`, and `inventory` objects will be automatically passed to the template.
 To pass additional data or variables, explicitly add them as keyword arguments to the operation
@@ -4802,6 +4896,8 @@ files.template(
 
 ### `files.unarchive(src: 'str', dest: 'str', remote_src: 'bool' = False, creates: 'str | None' = None, extra_opts: 'list[str] | None' = None, user: 'str | None' = None, group: 'str | None' = None)`
 
+_Stateless:_ This operation will always extract the archive unless the ``creates`` argument is provided.
+
 Extract archive files on the remote system.
 
 + src: path to the archive file (local or remote depending on `remote_src`)
@@ -4814,7 +4910,11 @@ Extract archive files on the remote system.
 
 Supported formats:
     `.tar`, `.tar.gz`/`.tgz`, `.tar.bz2`/`.tbz2`,
-    `.tar.xz`/`.txz`, `.tar.zst`, `.zip`
+    `.tar.xz`/`.txz`, `.tar.zst`, `.zip`, `.gz`
+
+A `.gz` file holds a single file, which is written to `dest` under the archive's name
+without the `.gz` suffix. `user` and `group` then apply to that file only. An existing
+file of that name is replaced only if extraction succeeds.
 
 **Examples:**
 
@@ -4845,7 +4945,7 @@ Source: https://docs.pyinfra.com/en/latest/operations/flatpak.html
 
 Manage flatpak packages. See https://www.flatpak.org/
 
-### `flatpak.packages(packages: 'str | list[str] | None' = None, remote: 'str | None' = None, present: 'bool' = True, user: 'bool' = False)`
+### `flatpak.packages(packages: 'str | list[str] | None' = None, remote: 'str | None' = None, present: 'bool' = True, user: 'bool' = False, purge: 'bool' = False)`
 
 Install/remove a flatpak package
 
@@ -4853,6 +4953,7 @@ Install/remove a flatpak package
 + remote: Source from which to install the application or runtime
 + present: whether the package should be installed
 + user: use the current user's installation instead of Flatpak's default
++ purge: delete application data when removing and only applies when present=False
 
 **Examples:**
 
@@ -4890,6 +4991,203 @@ flatpak.packages(
     name="Remove vlc",
     packages="org.videolan.VLC",
     present=False,
+    purge=True,
+)
+```
+
+
+---
+
+## Operations: freebsd
+
+Source: https://docs.pyinfra.com/en/latest/operations/freebsd.html
+
+### `freebsd.freebsd_update.update(force: 'bool' = False, basedir: 'str | None' = None, workdir: 'str | None' = None, conffile: 'str | None' = None, jail: 'str | None' = None, key: 'str | None' = None, currently_running: 'str | None' = None, server: 'str | None' = None)`
+
+Based on the currently installed world and the configuration options set, fetch
+all available binary updates and install them.
+
++ force: See `-F` in `freebsd-update(8)`.
++ basedir: See `-b` in `freebsd-update(8)`.
++ workdir: See `-d` in `freebsd-update(8)`.
++ conffile: See `-f` in `freebsd-update(8)`.
++ jail: See `-j` in `freebsd-update(8)`.
++ key: See `-k` in `freebsd-update(8)`.
++ currently_running: See `--currently-running` in `freebsd-update(8)`.
++ server: See `-s` in `freebsd-update(8)`.
+
+**Example:**
+
+```python
+freebsd_update.update()
+```
+
+
+### `freebsd.pkg.autoremove(jail: 'str | None' = None)`
+
+Remove orphan packages.
+
++ jail: See `-j` in `pkg(8)`.
+
+**Example:**
+
+```python
+pkg.autoremove()
+```
+
+
+### `freebsd.pkg.clean(all_pkg: 'bool' = False, jail: 'str | None' = None)`
+
+Clean the local cache of fetched remote packages.
+
++ all_pkg: See `-a` in `pkg-clean(8)`.
++ jail: See `-j` in `pkg(8)`.
+
+**Example:**
+
+```python
+pkg.clean(
+    all_pkg=True
+)
+```
+
+
+### `freebsd.pkg.install(package: 'str', jail: 'str | None' = None, reponame: 'str | None' = None)`
+
+Install packages from remote packages repositories or local archives.
+
++ package: Package to install.
++ jail: See `-j` in `pkg(8)`.
++ reponame: See `-r` in `pkg-install(8)`.
+
+**Example:**
+
+```python
+pkg.install("nginx")
+```
+
+
+### `freebsd.pkg.remove(package: 'str', jail: 'str | None' = None)`
+
+Deletes packages from the database and the system.
+
++ package: Package to remove.
++ jail: See `-j` in `pkg(8)`.
+
+**Example:**
+
+```python
+pkg.remove("nginx")
+```
+
+
+### `freebsd.pkg.update(jail: 'str | None' = None, force: 'bool' = False, reponame: 'str | None' = None)`
+
+Update the local catalogues of the enabled package repositories.
+
++ jail: See `-j` in `pkg(8)`.
++ force: See `-f` in `pkg-update(8)`.
++ reponame: See `-r` in `pkg-update(8)`
+
+**Examples:**
+
+```python
+# host
+pkg.update()
+
+# jail
+pkg.update(
+    jail="nginx"
+)
+```
+
+
+### `freebsd.pkg.upgrade(jail: 'str | None' = None, force: 'bool' = False, reponame: 'str | None' = None)`
+
+Perform upgrades of package software distributions.
+
++ jail: See `-j` in `pkg(8)`.
++ force: See `-f` in `pkg-upgrade(8)`.
++ reponame: See `-r` in `pkg-upgrade(8)`.
+
+**Examples:**
+
+```python
+# host
+pkg.upgrade()
+
+# jail
+pkg.upgrade(
+    jail="nginx"
+)
+```
+
+
+### `freebsd.service.service(srvname: 'str', jail: 'str | None' = None, srvstate: 'str' = 'started', command: 'str | list[str] | None' = None, environment: 'list[str] | None' = None, verbose: 'bool' = False)`
+
+Control (start/stop/etc.) `rc(8)` scripts.
+
++ srvname: Service.
++ jail: See `-j` in `service(8)`.
++ srvstate: Desire state of the service.
++ command: When `srvstate` is `custom`, the command to execute.
++ environment: See `-E` in `service(8)`.
++ verbose: See `-v` in `service(8)`.
+
+States:
+    There are a few states you can use to manipulate the service:
+
+    - started: The service must be started.
+    - stopped: The service must be stopped.
+    - restarted: The service must be restarted.
+    - reloaded: The service must be reloaded.
+    - custom: Run a custom command for this service.
+
+**Examples:**
+
+```python
+# Start a service.
+service.service(
+    "beanstalkd",
+    srvstate="started"
+)
+
+# Execute a custom command.
+service.service(
+    "sopel",
+    srvstate="custom",
+    command="configure"
+)
+```
+
+
+### `freebsd.sysrc.sysrc(parameter: 'str', value: 'str', jail: 'str | None' = None, command: 'str' = 'set', overwrite: 'bool' = False)`
+
+Safely edit system rc files.
+
++ parameter: Parameter to manipulate.
++ value: Value, if the parameter requires it.
++ jail: See `-j` in `sysrc(8)`.
++ command: Desire state of the parameter.
++ overwrite: Overwrite the value of the parameter when `command` is set to `set`.
+
+Commands:
+    There are a few commands you can use to manipulate the rc file:
+
+    - add: Adds the value to the parameter.
+    - sub: Delete the parameter value.
+    - set: Change the parameter value. If the parameter already has a value
+           set, the changes will not be applied unless `overwrite` is set
+           to `True`.
+    - del: Delete the parameter.
+
+**Example:**
+
+```python
+sysrc.sysrc(
+    "beanstalkd_enable",
+    "YES",
+    command="set"
 )
 ```
 
@@ -5016,7 +5314,7 @@ Clone/pull git repositories.
 ```python
 git.repo(
     name="Clone repo",
-    src="https://github.com/Fizzadar/pyinfra.git",
+    src="https://github.com/pyinfra-dev/pyinfra.git",
     dest="/usr/local/src/pyinfra",
 )
 
@@ -5274,13 +5572,12 @@ Manage launchd services.
 
 ### `launchd.service(service: 'str', running=True, restarted=False, command: 'str | None' = None)`
 
-Manage the state of systemd managed services.
+Manage the state of launchd managed services.
 
 + service: name of the service to manage
 + running: whether the service should be running
 + restarted: whether the service should be restarted
 + command: custom command to pass like: `launchctl <command> <service>`
-+ enabled: whether this service should be enabled/disabled on boot
 
 ---
 
@@ -5402,6 +5699,198 @@ Execute arbitrary SQL against MySQL.
 
 ---
 
+## Operations: nix
+
+Source: https://docs.pyinfra.com/en/latest/operations/nix.html
+
+Manage Nix packages with `nix profile`, Nix channels and the Nix store.
+Needs Nix 2.20 or later. See https://nixos.org/
+
+### `nix.channel(channel: 'str', url: 'str | None' = None, present: 'bool' = True)`
+
+Add/remove a Nix channel. Run `nix.update` afterwards to fetch it.
+
++ channel: name of the channel
++ url: URL of the channel, required when present
++ present: whether the channel should exist
+
+**Example:**
+
+```python
+from pyinfra.operations import nix
+nix.channel(
+    name="Add the nixpkgs unstable channel",
+    channel="nixpkgs",
+    url="https://nixos.org/channels/nixpkgs-unstable",
+)
+```
+
+
+### `nix.gc(delete_old: 'bool' = False, delete_older_than: 'str | None' = None)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Collect garbage in the Nix store.
+
++ delete_old: delete all old generations of profiles first
++ delete_older_than: delete generations older than this period first, ie `30d`
+
+**Example:**
+
+```python
+from pyinfra.operations import nix
+nix.gc(
+    name="Delete generations older than 30 days and collect garbage",
+    delete_older_than="30d",
+)
+```
+
+
+### `nix.packages(packages: 'str | list[str] | None' = None, present: 'bool' = True, flake: 'str' = 'nixpkgs', profile: 'str | None' = None)`
+
+Install/remove packages in a `nix profile`.
+
++ packages: list of packages to ensure, as attribute names or full flake refs
++ present: whether the packages should be installed
++ flake: flake used for packages given without one (`<flake>#<package>`)
++ profile: path of the profile to manage, defaults to the user profile
+
+Packages are matched against profile elements by name, which is the last
+part of their attribute path, so `python3Packages.requests` matches
+`requests`. When installing, an element of the same name from another
+flake or attribute is replaced. When removing, a package given as a full
+flake ref is only removed if it was installed from that ref, while a plain
+name removes the element whatever its source. Use `nix.upgrade` to upgrade
+installed packages.
+
+**Examples:**
+
+```python
+from pyinfra.operations import nix
+nix.packages(
+    name="Install htop and ripgrep",
+    packages=["htop", "ripgrep"],
+)
+
+nix.packages(
+    name="Install hello from a pinned nixpkgs",
+    packages=["github:NixOS/nixpkgs/nixos-24.05#hello"],
+)
+
+nix.packages(
+    name="Remove hello",
+    packages="hello",
+    present=False,
+)
+```
+
+
+### `nix.update()`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update all Nix channels.
+
+### `nix.upgrade(packages: 'str | list[str] | None' = None, profile: 'str | None' = None)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Upgrade packages in a `nix profile`. Nix cannot tell cheaply whether an
+upgrade is available, so this always runs.
+
++ packages: profile elements to upgrade, defaults to all of them
++ profile: path of the profile to manage, defaults to the user profile
+
+**Example:**
+
+```python
+from pyinfra.operations import nix
+nix.upgrade(
+    name="Upgrade all Nix profile packages",
+)
+```
+
+
+---
+
+## Operations: nixos
+
+Source: https://docs.pyinfra.com/en/latest/operations/nixos.html
+
+Manage NixOS systems: rebuild the configuration, roll back and clean old
+generations. See https://nixos.org/
+
+### `nixos.delete_generations(older_than: 'str | None' = None, keep: 'int | None' = None)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Delete old generations of the NixOS system profile. Run `nix.gc` afterwards
+to free the store, and `nixos.rebuild` with `action="boot"` to drop the
+boot entries.
+
++ older_than: delete generations older than this number of days, ie `30d`
++ keep: keep only this number of the latest generations
+
+**Example:**
+
+```python
+from pyinfra.operations import nixos
+nixos.delete_generations(
+    name="Keep the last 5 NixOS generations",
+    keep=5,
+)
+```
+
+
+### `nixos.rebuild(action: 'str' = 'switch', flake: 'str | None' = None, upgrade: 'bool' = False)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Build the NixOS configuration and apply it with `nixos-rebuild`.
+
++ action: one of `switch`, `boot`, `test`, `build`, `dry-build` or `dry-activate`
++ flake: flake ref of the configuration, ie `/etc/nixos#myhost`
++ upgrade: update the root user's channels first (`--upgrade`)
+
+This always runs. Gate it on a change to the configuration with `_if`.
+
+**Example:**
+
+```python
+from pyinfra.operations import files, nixos
+config = files.put(
+    name="Upload the NixOS configuration",
+    src="nixos/configuration.nix",
+    dest="/etc/nixos/configuration.nix",
+)
+
+nixos.rebuild(
+    name="Apply the NixOS configuration",
+    _if=config.did_change,
+)
+```
+
+
+### `nixos.rollback(action: 'str' = 'switch')`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Roll back the NixOS system to the previous generation.
+
++ action: one of `switch`, `boot` or `test`
+
+**Example:**
+
+```python
+from pyinfra.operations import nixos
+nixos.rollback(
+    name="Roll back to the previous NixOS generation",
+)
+```
+
+
+---
+
 ## Operations: npm
 
 Source: https://docs.pyinfra.com/en/latest/operations/npm.html
@@ -5442,44 +5931,72 @@ Manage the state of OpenRC services.
 
 ---
 
-## Operations: opkg
+## Operations: openwrt
 
-Source: https://docs.pyinfra.com/en/latest/operations/opkg.html
+Source: https://docs.pyinfra.com/en/latest/operations/openwrt.html
 
-Manage packages on OpenWrt using opkg
-    + `update` - update local copy of package information
-    + `packages` -  install and remove packages
+Operations specific to the [OpenWrt](https://openwrt.org) distribution.
 
-See https://openwrt.org/docs/guide-user/additional-software/opkg
-
-OpenWrt recommends against upgrading all packages  thus there is no `opkg.upgrade` function
-
-**Note:** as of OpenWrt Release `2025.12`_, OpenWrt uses `apk`.
-
-.. _2025.12: https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk
-
-### `opkg.packages(packages: str | list[str] = '', present: bool = True, latest: bool = False, update: bool = True)`
+### `openwrt.opkg.packages(packages: str | list[str] | None = None, present: bool = True, latest: bool = False, update: bool = True)`
 
 Add/remove/update opkg packages.
 
-+ packages: package or list of packages to that must/must not be present
-+ present: whether the package(s) should be installed (default True) or removed
-+ latest: whether to attempt to upgrade the specified package(s) (default False)
-+ update: run `opkg update` before installing packages (default True)
++ packages: package or list of packages to ensure
++ present: whether the package(s) should be installed or removed (default `True`).
++ latest: whether to attempt to upgrade the specified package(s) (default `False`).
++ update: run `opkg update` before installing packages (default `True`).
 
-Not Supported:
-    Opkg does not support version pinning, i.e. `<pkg>=<version>` is not allowed
+**Not Supported:**
+    `opkg` does not support version pinning, i.e. `<pkg>=<version>` is _not_ allowed
     and will cause an exception.
 
 **Examples:**
 
 ```python
 from pyinfra.operations import opkg
-# Ensure packages are installed (will not force package upgrade)
-opkg.packages(['asterisk', 'vim'], name="Install Asterisk and Vim")
 
-# Install the latest versions of packages (always check)
-opkg.packages(
+# Ensure packages are installed (will not force package upgrade)
+openwrt.opkg.packages(['asterisk', 'vim'], name="Install Asterisk and Vim")
+
+# Install the latest versions of packages
+openwrt.opkg.packages(
+    'vim',
+    latest=True,
+    name="Ensure we have the latest version of Vim"
+)
+```
+
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../operations/apk.md)
+
+
+### `openwrt.opkg.update()`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update the local opkg information.
+
+### `openwrt.packages(packages: str | list[str] | None = None, present: bool = True, latest: bool = False, update: bool = False)`
+
+Add/remove/update packages using `apk` or `opkg` depending on the installed package manager.
+
++ packages: package or list of packages to ensure
++ present: whether the package(s) should be installed or removed (default `True`).
++ latest: whether to upgrade the specified package(s) when upgrades are available
++ update: run `apk|opkg update` before installing packages (default `False`).
+
+See [apk](../operations/apk.md) and [opkg](../operations/openwrt.md) for more details.
+
+**Examples:**
+
+```python
+from pyinfra.operations import openwrt
+# Ensure packages are installed (will not force package upgrade)
+openwrt.packages(['asterisk', 'vim'], name="Install Asterisk and Vim")
+
+# Install the latest versions of packages
+openwrt.packages(
     'vim',
     latest=True,
     name="Ensure we have the latest version of Vim"
@@ -5487,11 +6004,47 @@ opkg.packages(
 ```
 
 
+### `openwrt.update()`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update the local package information.
+See [apk](../operations/apk.md) and [opkg](../operations/openwrt.md) for more details.
+
+**Examples:**
+
+```python
+from pyinfra.operations import openwrt
+
+# Ensure local package information is up to date
+openwrt.update(name="Update the local package information")
+```
+
+
+---
+
+## Operations: opkg
+
+Source: https://docs.pyinfra.com/en/latest/operations/opkg.html
+
+!!! warning
+    This module is deprecated and will be removed in future version of pyinfra.
+    Use [openwrt.opkg](../operations/openwrt.md) or
+    [openwrt.packages](../operations/openwrt.md) instead.
+
+Manage packages on OpenWrt using `opkg`.
+
+### `opkg.packages(packages: str | list[str] | None = None, present: bool = True, latest: bool = False, update: bool = True)`
+
+Install, update or remove the specified packages.
+See [openwrt.opkg.packages](../operations/openwrt.md) for details.
+
 ### `opkg.update()`
 
 _Stateless:_ This operation always executes commands and is not idempotent.
 
-Update the local opkg information.
+Update the local package information.
+See [openwrt.opkg.update](../operations/openwrt.md) for details.
 
 ---
 
@@ -5509,6 +6062,8 @@ Add/remove pacman packages.
 + present: whether the packages should be installed
 + update: run `pacman -Sy` before installing packages
 + upgrade: run `pacman -Su` before installing packages
+
+Removals match installed package names or local groups, not virtual package aliases.
 
 Versions:
     Package versions can be pinned like pacman: `<pkg>=<version>`.
@@ -5560,9 +6115,9 @@ Install/remove/update pip packages.
 + extra_install_args: additional arguments to the pip install command
 
 Virtualenv:
-    This will be created if it does not exist already. `virtualenv_kwargs`
-    will be passed to `pip.virtualenv` which can be used to control how
-    the env is created.
+    This will be created if it does not exist already, and recreated when its Python no
+    longer matches (see `pip.virtualenv`). `virtualenv_kwargs` will be passed to
+    `pip.virtualenv` which can be used to control how the env is created.
 
 Versions:
     Package versions can be pinned like pip: `<pkg>==<version>`.
@@ -5578,7 +6133,7 @@ pip.packages(
 ```
 
 
-### `pip.venv(path: 'str', python: 'str | None' = None, site_packages=False, always_copy=False, present=True)`
+### `pip.venv(path: 'str', python: 'str | None' = None, site_packages=False, always_copy=False, present=True, on_mismatch: "Literal['warn', 'recreate', 'ignore']" = 'warn')`
 
 Add/remove Python virtualenvs.
 
@@ -5586,6 +6141,8 @@ Add/remove Python virtualenvs.
 + site_packages: give access to the global site-packages
 + always_copy: always copy files rather than symlinking
 + present: whether the virtualenv should exist
++ on_mismatch: what to do with an existing virtualenv whose Python version differs from
+  `python`, see `pip.virtualenv`
 
 **Example:**
 
@@ -5597,7 +6154,7 @@ pip.venv(
 ```
 
 
-### `pip.virtualenv(path: 'str', python: 'str | None' = None, venv=False, site_packages=False, always_copy=False, present=True)`
+### `pip.virtualenv(path: 'str', python: 'str | None' = None, venv=False, site_packages=False, always_copy=False, present=True, on_mismatch: "Literal['warn', 'recreate', 'ignore']" = 'warn')`
 
 Add/remove Python virtualenvs.
 
@@ -5606,6 +6163,16 @@ Add/remove Python virtualenvs.
 + site_packages: give access to the global site-packages
 + always_copy: always copy files rather than symlinking
 + present: whether the virtualenv should exist
++ on_mismatch: what to do with an existing virtualenv whose Python version differs from
+  `python`: `warn` keeps it and logs a warning, `recreate` deletes and recreates it,
+  `ignore` skips the check
+
+Existing virtualenvs:
+    A virtualenv whose interpreter can no longer be executed, typically because the Python
+    it was created from was upgraded or removed, is deleted and created again. When
+    `python` is given its major.minor version is also compared with the interpreter inside
+    the virtualenv, and `on_mismatch` decides what happens when they differ. Set
+    `on_mismatch="ignore"` to skip both checks.
 
 **Example:**
 
@@ -5665,14 +6232,18 @@ Source: https://docs.pyinfra.com/en/latest/operations/pkg.html
 
 Manage BSD packages and repositories. Note that BSD package names are case-sensitive.
 
-### `pkg.packages(packages: 'str | list[str] | None' = None, present=True, pkg_path: 'str | None' = None)`
+### `pkg.packages(packages: 'str | list[str] | None' = None, present: 'bool' = True, latest: 'bool' = False, pkg_path: 'str | None' = None)`
 
 Install/remove/update pkg packages. This will use `pkg ...` where available
 (FreeBSD) and the `pkg_*` variants elsewhere.
 
 + packages: list of packages to ensure
 + present: whether the packages should be installed
++ latest: upgrade installed packages with an available upgrade (FreeBSD `pkg` only)
 + pkg_path: the PKG_PATH environment variable to set
+
+Packages locked with `pkg lock` are unchanged when `present=True`,
+including with `latest=True`. Explicit removal is still allowed.
 
 pkg_path:
     By default this is autogenerated as follows (tested/working for OpenBSD):
@@ -5689,6 +6260,30 @@ from pyinfra.operations import pkg
 pkg.packages(
     name="Install Vim and Vim Addon Manager",
     packages=["vim-addon-manager", "vim"],
+)
+```
+
+
+### `pkg.update(force: 'bool' = False)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update the local pkg repository catalogues (FreeBSD `pkg` only).
+
++ force: force a full download of the repository catalogues
+
+### `pkg.upgrade()`
+
+Upgrade all pkg packages with an available upgrade (FreeBSD `pkg` only).
+
+Noops when no installed package has an upgrade available.
+
+**Example:**
+
+```python
+from pyinfra.operations import pkg
+pkg.upgrade(
+    name="Upgrade all pkg packages",
 )
 ```
 
@@ -5885,7 +6480,7 @@ Updates:
 **Example:**
 
 ```python
-postgresql.database(
+postgres.database(
     name="Create the pyinfra_stuff database",
     database="pyinfra_stuff",
     owner="pyinfra",
@@ -5907,10 +6502,10 @@ Dump a PostgreSQL database into a `.sql` file. Requires `pg_dump`.
 **Example:**
 
 ```python
-postgresql.dump(
+postgres.dump(
     name="Dump the pyinfra_stuff database",
     dest="/tmp/pyinfra_stuff.dump",
-    sudo_user="postgres",
+    _sudo_user="postgres",
 )
 ```
 
@@ -5927,10 +6522,10 @@ Load `.sql` file into a database.
 **Example:**
 
 ```python
-postgresql.load(
+postgres.load(
     name="Import the pyinfra_stuff dump into pyinfra_stuff_copy",
     src="/tmp/pyinfra_stuff.dump",
-    sudo_user="postgres",
+    _sudo_user="postgres",
 )
 ```
 
@@ -5959,8 +6554,8 @@ Updates:
 **Example:**
 
 ```python
-from pyinfra.operations import postgresql
-postgresql.role(
+from pyinfra.operations import postgres
+postgres.role(
     name="Create the pyinfra PostgreSQL role",
     role="pyinfra",
     password="somepassword",
@@ -6035,7 +6630,7 @@ puppet.agent()
 # 0=no changes or 2=changes applied
 puppet.agent(
     name="Run the puppet agent",
-    success_exit_codes=[0, 2],
+    _success_exit_codes=[0, 2],
 )
 ```
 
@@ -6050,9 +6645,13 @@ The Python module allows you to execute Python code within the context of a depl
 
 ### `python.call(function: 'Callable', *args, **kwargs)`
 
-_Stateless:_ This operation always executes commands and is not idempotent.
+_Stateless:_ This operation will always execute the function and report a change unless the function returns ``False``.
 
 Execute a Python function within a deploy.
+
+Returning `False` from the function marks the operation as having made no
+changes. Returning `True`, `None`, or any other value marks it as changed.
+Raising an exception marks the operation as failed.
 
 + function: the function to execute
 + args: arguments to pass to the function
@@ -6190,10 +6789,10 @@ Note: This operation requires root privileges.
 ```python
 from pyinfra.operations import selinux
 selinux.boolean(
-    name='Allow Apache to connect to LDAP server',
     'httpd_can_network_connect',
-    Boolean.ON,
-    persistent=True
+    selinux.Boolean.ON,
+    persistent=True,
+    name='Allow Apache to connect to LDAP server',
 )
 ```
 
@@ -6209,9 +6808,9 @@ Set the SELinux type for the specified path to the specified value.
 
 ```python
 selinux.file_context(
-    name='Allow /foo/bar to be served by the web server',
     '/foo/bar',
-    'httpd_sys_content_t'
+    'httpd_sys_content_t',
+    name='Allow /foo/bar to be served by the web server',
 )
 ```
 
@@ -6232,9 +6831,9 @@ before the related files.
 
 ```python
 selinux.file_context_mapping(
-    name='Allow Apache to serve content from the /web directory',
     r'/web(/.*)?',
-    se_type='httpd_sys_content_t'
+    se_type='httpd_sys_content_t',
+    name='Allow Apache to serve content from the /web directory',
 )
 ```
 
@@ -6254,10 +6853,10 @@ Note: This operation requires root privileges.
 
 ```python
 selinux.port(
-    name='Allow Apache to provide service on port 2222',
-    Protocol.TCP,
+    selinux.Protocol.TCP,
     2222,
     'http_port_t',
+    name='Allow Apache to provide service on port 2222',
 )
 ```
 
@@ -7089,7 +7688,7 @@ Reload the systemd daemon to read unit file changes.
 + machine: the machine name to connect to
 + user_name: connect to a specific user's systemd session
 
-### `systemd.service(service: 'str', running=True, restarted=False, reloaded=False, command: 'str | None' = None, enabled: 'bool | None' = None, daemon_reload=False, user_mode=False, machine: 'str | None' = None, user_name: 'str | None' = None)`
+### `systemd.service(service: 'str', running=True, restarted=False, reloaded=False, command: 'str | None' = None, enabled: 'bool | None' = None, daemon_reload=False, user_mode=False, machine: 'str | None' = None, user_name: 'str | None' = None, masked: 'bool | None' = None)`
 
 Manage the state of systemd managed units.
 
@@ -7103,6 +7702,7 @@ Manage the state of systemd managed units.
 + user_mode: whether to use per-user systemd (systemctl --user) or not
 + machine: the machine name to connect to
 + user_name: connect to a specific user's systemd session
++ masked: whether this unit should be masked/unmasked, a masked unit cannot be started
 
 **Examples:**
 
@@ -7121,6 +7721,13 @@ systemd.service(
     service="logrotate.timer",
     running=True,
     enabled=True,
+)
+
+systemd.service(
+    name="Stop and mask the bluetooth service",
+    service="bluetooth.service",
+    running=False,
+    masked=True,
 )
 ```
 
@@ -7300,13 +7907,15 @@ uv.tools(
 
 Ensure that the `uv` tool executable directory is on the `PATH`.
 
+Noops if `uv` cannot determine a shell it supports.
+
 ### `uv.tools_upgrade_all(*, extra_args: 'str | list[str] | None' = None)`
 
 Upgrade all `uv` tools.
 
 + extra_args: zero or more additional arguments to `uv`. Default None.
 
-### `uv.venv(path: 'str', *, present: 'bool' = True, python: 'str | None' = None, allow_existing: 'bool' = False, clear_existing: 'bool' = False, link_mode: "Literal['clone', 'copy', 'hardlink', 'symlink'] | None" = None, seed: 'bool' = False, site_packages: 'bool' = False, extra_args: 'str | list[str] | None' = None)`
+### `uv.venv(path: 'str', *, present: 'bool' = True, python: 'str | None' = None, allow_existing: 'bool' = False, clear_existing: 'bool' = False, link_mode: "Literal['clone', 'copy', 'hardlink', 'symlink'] | None" = None, seed: 'bool' = False, site_packages: 'bool' = False, extra_args: 'str | list[str] | None' = None, on_mismatch: "Literal['warn', 'recreate', 'ignore']" = 'warn')`
 
 Add/remove a Python venv in the specified location.
 
@@ -7321,6 +7930,16 @@ Add/remove a Python venv in the specified location.
 + link_mode: method to use when installing seed packages: clone, copy, hardlink or symlink.
   Default is platform-dependent
 + extra_args: zero or more additional arguments to the `'uv`' command
++ on_mismatch: what to do with an existing venv whose Python version differs from
+  `python`: `warn` keeps it and logs a warning, `recreate` deletes and recreates it,
+  `ignore` skips the check. Default warn
+
+Existing venvs:
+    A venv whose interpreter can no longer be executed, typically because the Python it
+    was created from was upgraded or removed, is replaced with `uv venv --clear`. When
+    `python` is given, the major.minor version it resolves to is also compared with the
+    interpreter inside the venv, and `on_mismatch` decides what happens when they differ.
+    Set `on_mismatch="ignore"` to skip both checks.
 
 **Example:**
 
@@ -7497,8 +8116,8 @@ Install/remove/update yum packages & updates.
 + latest: whether to upgrade packages without a specified version
 + update: run `yum update` before installing packages
 + clean: run `yum clean all` before installing packages
-+ nobest: add the no best option to install
-+ extra_install_args: additional arguments to the yum install command
++ nobest: add the no best option to install and update
++ extra_install_args: additional arguments to the yum install and update commands
 + extra_uninstall_args: additional arguments to the yum uninstall command
 
 Versions:
@@ -7563,7 +8182,7 @@ yum.repo(
 Add/remove `.rpm` file packages.
 
 + src: filename or URL of the `.rpm` package
-+ present: whether ore not the package should exist on the system
++ present: whether or not the package should exist on the system
 
 URL sources with `present=False`:
     If the `.rpm` file isn't downloaded, pyinfra can't remove any existing
@@ -7690,8 +8309,9 @@ Install/remove/update zypper packages & updates.
 + latest: whether to upgrade packages without a specified version
 + update: run `zypper update` before installing packages
 + clean: run `zypper clean --all` before installing packages
-+ extra_global_install_args: additional global arguments to the zypper install command
-+ extra_install_args: additional arguments to the zypper install command
++ extra_global_install_args: additional global arguments to the zypper install and update
+  commands
++ extra_install_args: additional arguments to the zypper install and update commands
 + extra_global_uninstall_args: additional global arguments to the zypper uninstall command
 + extra_uninstall_args: additional arguments to the zypper uninstall command
 
@@ -7748,7 +8368,7 @@ zypper.repo(
 # Create the repository file from baseurl/etc
 zypper.repo(
     name="Install container virtualization repo",
-    src=="Virtualization:containers (openSUSE_Tumbleweed)",
+    src="Virtualization:containers (openSUSE_Tumbleweed)",
     baseurl="https://download.opensuse.org/repositories/Virtualization:/containers/openSUSE_Tumbleweed/",
 )
 ```
@@ -7759,7 +8379,7 @@ zypper.repo(
 Add/remove `.rpm` file packages.
 
 + src: filename or URL of the `.rpm` package
-+ present: whether ore not the package should exist on the system
++ present: whether or not the package should exist on the system
 
 URL sources with `present=False`:
     If the `.rpm` file isn't downloaded, pyinfra can't remove any existing
@@ -7791,11 +8411,19 @@ Source: https://docs.pyinfra.com/en/latest/facts/apk.html
 
     host.get_fact(ApkPackages)
 
-Returns a dict of installed apk packages:
+Returns a map of installed apk packages to `PackageInfo`. Available
+upgrades come from `apk version` and `apk upgrade --simulate`. Packages
+with version constraints in `/etc/apk/world` are `HELD`, unless apk can
+upgrade them within their constraint.
 
 ```python
 {
-    "package_name": ["version"],
+    "busybox": PackageInfo(
+        name="busybox",
+        installed_versions=("1.37.0-r19",),
+        available_version="1.37.0-r21",
+        status=PackageStatus.UPGRADEABLE,
+    ),
 }
 ```
 
@@ -7858,6 +8486,7 @@ Returns a list of packages that provide the specified (virtual) package name:
 ]
 ```
 
+Returns an empty list for a pattern that matches more than one package (eg `hello*`).
 
 ### `apt.AptPackages`
 
@@ -8552,7 +9181,7 @@ inode, ie one is a hard link to the other), otherwise `False`.
     host.get_fact(Sha1File, path)
 
 Returns a SHA1 hash of a file. Works with both sha1sum and sha1. Returns
-`None` if the file doest not exist.
+`None` if the file does not exist.
 
 ### `files.Sha256File`
 
@@ -8612,9 +9241,12 @@ Returns information for an installed flatpak package
 
 ### `flatpak.FlatpakPackages`
 
-    host.get_fact(FlatpakPackages, user)
+    host.get_fact(FlatpakPackages, user, app)
 
 Returns a list of installed flatpak packages:
+
++ user: use the current user's installation instead of Flatpak's default
++ app: only show applications without runtimes
 
 ```python
 [
@@ -9226,6 +9858,117 @@ Returns a dict of MySQL `user@host`'s and their associated data:
 
 ---
 
+## Facts: nix
+
+Source: https://docs.pyinfra.com/en/latest/facts/nix.html
+
+### `nix.NixChannels`
+
+    host.get_fact(NixChannels)
+
+Returns a map of Nix channel names to URLs.
+
+```python
+{
+    "nixpkgs": "https://nixos.org/channels/nixpkgs-unstable",
+}
+```
+
+
+### `nix.NixProfileElements`
+
+    host.get_fact(NixProfileElements, profile)
+
+Returns a map of `nix profile` element names to where they were installed
+from. Needs Nix 2.20 or later.
+
++ profile: path of the profile to read, defaults to the user profile
+
+```python
+{
+    "hello": {
+        "original_url": "flake:nixpkgs",
+        "url": "github:NixOS/nixpkgs/5ed627539ac84809c78b2dd6d26a5cebeb5ae269",
+        "attr_path": "legacyPackages.x86_64-linux.hello",
+        "versions": ["2.12.1"],
+    },
+}
+```
+
+
+### `nix.NixProfilePackages`
+
+    host.get_fact(NixProfilePackages, profile)
+
+Returns a map of packages installed in a `nix profile` to `PackageInfo`.
+Keys are the profile element names. Needs Nix 2.20 or later. Nix has no
+cheap way to check for upgrades, so every entry is `INSTALLED`.
+
++ profile: path of the profile to read, defaults to the user profile
+
+```python
+{
+    "hello": PackageInfo(
+        name="hello",
+        installed_versions=("2.12.1",),
+        available_version=None,
+        status=PackageStatus.INSTALLED,
+    ),
+}
+```
+
+
+---
+
+## Facts: nixos
+
+Source: https://docs.pyinfra.com/en/latest/facts/nixos.html
+
+### `nixos.NixosCurrentSystem`
+
+    host.get_fact(NixosCurrentSystem)
+
+Returns the store path of the running NixOS system, ie
+`/nix/store/<hash>-nixos-system-host-24.05.20240601.5ed6275`.
+
+### `nixos.NixosGenerations`
+
+    host.get_fact(NixosGenerations)
+
+Returns the generations of the NixOS system profile, oldest first. Uses
+`nixos-rebuild list-generations --json` and falls back to `nix-env` on
+older releases, where `nixos_version` and `kernel_version` are `None`.
+
+```python
+[
+    {
+        "generation": 42,
+        "date": "2024-06-01 12:34:56",
+        "current": True,
+        "nixos_version": "24.05.20240601.5ed6275",
+        "kernel_version": "6.6.32",
+    },
+]
+```
+
+
+### `nixos.NixosVersion`
+
+    host.get_fact(NixosVersion)
+
+Returns the NixOS version of the system.
+
+```python
+{
+    "nixos_version": "24.05.20240601.5ed6275",
+    "nixpkgs_revision": "5ed627539ac84809c78b2dd6d26a5cebeb5ae269",
+    "configuration_revision": None,
+}
+```
+
+
+---
+
 ## Facts: npm
 
 Source: https://docs.pyinfra.com/en/latest/facts/npm.html
@@ -9263,30 +10006,36 @@ Returns a dict of name -> status for OpenRC services for a given runlevel.
 
 ---
 
-## Facts: opkg
+## Facts: openwrt
 
-Source: https://docs.pyinfra.com/en/latest/facts/opkg.html
+Source: https://docs.pyinfra.com/en/latest/facts/openwrt.html
 
-Gather the information provided by `opkg` on OpenWrt systems:
-    + `opkg` configuration
-    + feeds configuration
-    + list of installed packages
-    + list of packages with available upgrades
+Facts specific to the [OpenWrt](https://www.openwrt.org) distribution.
 
-See https://openwrt.org/docs/guide-user/additional-software/opkg
+### `openwrt.OpenWrtHasFeature`
 
-**Note:** as of OpenWrt Release `2025.12`_, OpenWrt uses `apk`.
+    host.get_fact(OpenWrtHasFeature, feature)
 
-.. _2025.12: https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk
-
-### `opkg.OpkgConf`
-
-    host.get_fact(OpkgConf)
-
-Returns a NamedTuple with the current configuration:
+Returns whether the requested feature is available on this OpenWrt device.
 
 ```python
-ConfInfo(
+from pyinfra.facts.openwrt import OpenWrtFeature, OpenWrtHasFeature
+
+if host.get_fact(OpenWrtHasFeature, OpenWrtFeature.HAS_DSA):
+    # setup configuration using the Distributed Switching Architecture
+else:
+    # setup configuration using swconfig
+```
+
+
+### `openwrt.opkg.OpkgConf`
+
+    host.get_fact(opkg.OpkgConf)
+
+Returns a `NamedTuple` with the current `opkg` configuration:
+
+```python
+OpkgConfInfo(
     paths = {
         "root": "/",
         "ram": "/tmp",
@@ -9303,29 +10052,37 @@ ConfInfo(
 )
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgFeeds`
 
-    host.get_fact(OpkgFeeds)
+### `openwrt.opkg.OpkgFeeds`
+
+    host.get_fact(opkg.OpkgFeeds)
 
 Returns a dictionary containing the information for the distribution-provided and
-custom opkg feeds:
+custom `opkg` feeds:
 
 ```python
 {
- 'openwrt_base': FeedInfo(url='http://downloads ... /i386_pentium/base', fmt='src/gz', kind='distribution'), # noqa: E501
- 'openwrt_core': FeedInfo(url='http://downloads ... /x86/geode/packages', fmt='src/gz', kind='distribution'), # noqa: E501
- 'openwrt_luci': FeedInfo(url='http://downloads ... /i386_pentium/luci', fmt='src/gz', kind='distribution'),# noqa: E501
- 'openwrt_packages': FeedInfo(url='http://downloads ... /i386_pentium/packages', fmt='src/gz', kind='distribution'),# noqa: E501
- 'openwrt_routing': FeedInfo(url='http://downloads ... /i386_pentium/routing', fmt='src/gz', kind='distribution'),# noqa: E501
- 'openwrt_telephony': FeedInfo(url='http://downloads ... /i386_pentium/telephony', fmt='src/gz', kind='distribution') # noqa: E501
+ 'openwrt_base': OpkgFeedInfo(url='http://downloads ... /i386_pentium/base', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_core': OpkgFeedInfo(url='http://downloads ... /x86/geode/packages', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_luci': OpkgFeedInfo(url='http://downloads ... /i386_pentium/luci', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_packages': OpkgFeedInfo(url='http://downloads ... /i386_pentium/packages', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_routing': OpkgFeedInfo(url='http://downloads ... /i386_pentium/routing', fmt='src/gz', kind='distribution'), # noqa: E501
+ 'openwrt_telephony': OpkgFeedInfo(url='http://downloads ... /i386_pentium/telephony', fmt='src/gz', kind='distribution') # noqa: E501
 }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgInstallableArchitectures`
 
-    host.get_fact(OpkgInstallableArchitectures)
+### `openwrt.opkg.OpkgInstallableArchitectures`
+
+    host.get_fact(opkg.OpkgInstallableArchitectures)
 
 Returns a dictionary containing the currently installable architectures for this system along
 with their priority:
@@ -9338,12 +10095,16 @@ with their priority:
  }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgPackages`
 
-    host.get_fact(OpkgPackages)
+### `openwrt.opkg.OpkgPackages`
 
-Returns a dict of installed opkg packages:
+    host.get_fact(opkg.OpkgPackages)
+
+Returns a dictionary of installed `opkg` packages:
 
 ```python
 {
@@ -9352,12 +10113,16 @@ Returns a dict of installed opkg packages:
 }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
 
-### `opkg.OpkgUpgradeablePackages`
 
-    host.get_fact(OpkgUpgradeablePackages)
+### `openwrt.opkg.OpkgUpgradeablePackages`
 
-Returns a dict of installed and upgradable opkg packages:
+    host.get_fact(opkg.OpkgUpgradeablePackages)
+
+Returns a dict of installed and upgradable `opkg` packages:
 
 ```python
 {
@@ -9366,12 +10131,71 @@ Returns a dict of installed and upgradable opkg packages:
 }
 ```
 
+!!! note
+    as of OpenWrt [Release 25.12](https://openwrt.org/releases/25.12/notes-25.12.0#switch_package_manager_from_opkg_to_apk)
+    OpenWrt uses [apk](../facts/apk.md)
+
+
+---
+
+## Facts: opkg
+
+Source: https://docs.pyinfra.com/en/latest/facts/opkg.html
+
+!!! warning
+    This module is deprecated and will be removed in future version of pyinfra.
+    Use [openwrt.opkg](../operations/openwrt.md) or [openwrt.packages](../operations/openwrt.md)
+    instead.
+
+Gather the information provided by
+[opkg](https://openwrt.org/docs/guide-user/additional-software/opkg) on OpenWrt systems:
+
+### `opkg.OpkgConf`
+
+    host.get_fact(OpkgConf)
+
+See [openwrt.opkg.OpkgConf](../facts/openwrt.md#openwrt-opkg.OpkgConf) for details.
+
+### `opkg.OpkgFeeds`
+
+    host.get_fact(OpkgFeeds)
+
+See [openwrt.opkg.OpkgFeeds](../facts/openwrt.md#openwrt-opkg.OpkgFeeds) for details.
+
+### `opkg.OpkgInstallableArchitectures`
+
+    host.get_fact(OpkgInstallableArchitectures)
+
+See [openwrt.opkg.OpkgInstallableArchitectures](../facts/openwrt.md#openwrt-opkg.OpkgInstallableArchitectures) for details.
+
+### `opkg.OpkgPackages`
+
+    host.get_fact(OpkgPackages)
+
+See [openwrt.opkg.OpkgPackages](../facts/openwrt.md#openwrt-opkg.OpkgPackages) for details.
+
+### `opkg.OpkgUpgradeablePackages`
+
+    host.get_fact(OpkgUpgradeablePackages)
+
+See [openwrt.opkg.OpkgUpgradeablePackages](../facts/openwrt.md#openwrt-opkg.OpkgUpgradeablePackages) for details.
 
 ---
 
 ## Facts: pacman
 
 Source: https://docs.pyinfra.com/en/latest/facts/pacman.html
+
+### `pacman.PacmanInstalledGroups`
+
+    host.get_fact(PacmanInstalledGroups)
+
+Returns installed pacman group members, keyed by group name.
+
+```python
+{"group_name": ["package_name"]}
+```
+
 
 ### `pacman.PacmanPackages`
 
@@ -9423,6 +10247,20 @@ Returns a dict of installed pip packages:
 ```
 
 
+### `pip.PythonVersion`
+
+    host.get_fact(PythonVersion, python)
+
+Returns the version of a Python interpreter as a `(major, minor, micro)` tuple, or `None`
+when it cannot be executed, eg a virtualenv whose base interpreter has been removed.
+
++ python: command name or path of the interpreter. Default `python`
+
+```python
+(3, 14, 7)
+```
+
+
 ---
 
 ## Facts: pipx
@@ -9471,11 +10309,20 @@ Source: https://docs.pyinfra.com/en/latest/facts/pkg.html
 
     host.get_fact(PkgPackages)
 
-Returns a dict of installed pkg packages:
+Returns a map of installed pkg packages to `PackageInfo`. On FreeBSD
+(`pkg`) entries carry the locked status (`HELD`, via `pkg lock`) and
+available upgrades (`UPGRADEABLE`, compared against the remote
+catalogues). With the `pkg_info` fallback used on other BSDs every entry
+is `INSTALLED`.
 
 ```python
 {
-    "package_name": ["version"],
+    "zsh": PackageInfo(
+        name="zsh",
+        installed_versions=("5.9_5",),
+        available_version="5.9_6",
+        status=PackageStatus.UPGRADEABLE,
+    ),
 }
 ```
 
@@ -10460,7 +11307,7 @@ Returns a dictionary of users -> details.
     "user_name": {
         "comment": "Full Name",
         "home": "/home/user_name",
-        "shell": "/bin/bash,
+        "shell": "/bin/bash",
         "group": "main_user_group",
         "groups": [
             "other",
@@ -10604,6 +11451,23 @@ Returns a dictionary map of systemd units to booleans indicating whether they ar
 ```
 
 
+### `systemd.SystemdMasked`
+
+    host.get_fact(SystemdMasked, user_mode, machine, user_name, services)
+
+Returns a dictionary map of systemd units to how they are masked: `"masked"`
+(persistently, until unmasked), `"masked-runtime"` (until the next reboot) or
+`None` when not masked.
+
+```python
+{
+    "ssh.service": None,
+    "x11-common.service": "masked",
+    "cups.service": "masked-runtime",
+}
+```
+
+
 ### `systemd.SystemdStatus`
 
     host.get_fact(SystemdStatus, user_mode, machine, user_name, services)
@@ -10618,6 +11482,22 @@ Returns a dictionary map of systemd units to booleans indicating whether they ar
     "ssh.service": True,
     "containerd.service": True,
     "apt-daily.timer": False,
+}
+```
+
+
+### `systemd.SystemdWantedBy`
+
+    host.get_fact(SystemdWantedBy, user_mode, machine, user_name, services)
+
+Returns a dictionary map of systemd units to the units that pull them in (`WantedBy`,
+`RequiredBy` and `UpheldBy`). Unlike `SystemdEnabled` this also shows whether a
+masked unit is still enabled, as masking keeps the links that enabling created.
+
+```python
+{
+    "ssh.service": ["multi-user.target"],
+    "cups.service": [],
 }
 ```
 
@@ -10661,6 +11541,7 @@ Source: https://docs.pyinfra.com/en/latest/facts/uv.html
 
 Present information provided by `uv`:
     + available and installed versions of Python
+    + the version of Python a request such as `3.13` or a path resolves to
     + installed Python packages and their versions
     + where the installed versions of Python are stored
     + where `tools are installed`
@@ -10769,6 +11650,65 @@ Provides the directory in which uv installs Python implementations.
 ```
 
 
+### `uv.UvPythonVersion`
+
+    host.get_fact(UvPythonVersion, request)
+
+Provides the version of the Python interpreter `uv` resolves a `Python request`_ to, as a
+`(major, minor, micro)` tuple, or `None` when no interpreter matches. Virtual environments
+are skipped unless the request is a path into one.
+
++ request: a version such as `3.13`, an executable name or a path. Default: the
+  interpreter uv would use when none is requested
+
+.. _Python request: https://docs.astral.sh/uv/concepts/python-versions/#requesting-a-version
+
+**Example:**
+
+```python
+(3, 13, 4)
+```
+
+
+### `uv.UvSemanticVersion`
+
+    host.get_fact(UvSemanticVersion)
+
+Provides the semantic version of uv installed as a string, extracted from `uv --version`.
+
+**Example:**
+
+```python
+"0.8.5"
+```
+
+
+### `uv.UvShell`
+
+    host.get_fact(UvShell)
+
+Provides the basename of the shell in `$SHELL`.
+
+**Example:**
+
+```python
+bash
+```
+
+
+### `uv.UvToolBinDir`
+
+    host.get_fact(UvToolBinDir)
+
+Provides the directory in which uv installs tool executables.
+
+**Example:**
+
+```python
+/home/someone/.local/bin
+```
+
+
 ### `uv.UvToolDir`
 
     host.get_fact(UvToolDir)
@@ -10781,6 +11721,37 @@ Provides the directory in which uv installs tools.
 /home/someone/.local/share/uv/tools
 ```
 
+
+### `uv.UvToolEntrypoints`
+
+    host.get_fact(UvToolEntrypoints)
+
+Provides the executable(s) each installed tool installs.
+
+**Example:**
+
+```python
+{
+    "pyinfra": ["pyinfra"]
+}
+```
+
+
+### `uv.UvToolShellConfigured`
+
+    host.get_fact(UvToolShellConfigured, bin_dir)
+
+Returns whether uv's tool executable directory is already configured in the
+shell startup files.
+
++ bin_dir: the tool executable directory, as printed by `uv tool dir --bin`
+
+Checks the startup files for the current shell (Bash, Zsh, Fish, Csh, Ksh or
+POSIX sh) for the PATH entry written by `uv tool update-shell`, including
+equivalent `$HOME`/`~` paths and indirect entries such as
+`. "$HOME/.local/bin/env"`. A pyinfra SSH session is non-interactive and
+does not source these files, so its `PATH` never reflects a change made by
+`uv tool update-shell`.
 
 ### `uv.UvTools`
 
@@ -10801,7 +11772,7 @@ Provides the tool(s) currently installed along with their version(s).
 
     host.get_fact(UvVersion)
 
-Provides the version of uv installed.
+Provides the raw output of `uv --version`, including any build or packaging metadata.
 
 **Example:**
 

@@ -19,7 +19,7 @@
 
 ## Operations
 
-- [apk](https://docs.pyinfra.com/en/latest/operations/apk.html): Manage apk packages. (Alpine Linux)
+- [apk](https://docs.pyinfra.com/en/latest/operations/apk.html): Manage apk packages on Alpine Linux and OpenWrt 25.12 and later.
 - [apt](https://docs.pyinfra.com/en/latest/operations/apt.html): Manage apt packages and repositories.
 - [brew](https://docs.pyinfra.com/en/latest/operations/brew.html): Manage brew packages on mac/OSX. See https://brew.sh/
 - [bsdinit](https://docs.pyinfra.com/en/latest/operations/bsdinit.html): Manage BSD init services (``/etc/rc.d``, ``/usr/local/etc/rc.d``).
@@ -30,6 +30,7 @@
 - [docker](https://docs.pyinfra.com/en/latest/operations/docker.html): Manager Docker containers, volumes and networks. These operations allow you to manage Docker from the view of the current inventory host. See the :doc:`../connectors/docker` to...
 - [files](https://docs.pyinfra.com/en/latest/operations/files.html): The files operations handles filesystem state, file uploads and template generation.
 - [flatpak](https://docs.pyinfra.com/en/latest/operations/flatpak.html): Manage flatpak packages. See https://www.flatpak.org/
+- [freebsd](https://docs.pyinfra.com/en/latest/operations/freebsd.html): System
 - [gem](https://docs.pyinfra.com/en/latest/operations/gem.html): Manage Ruby gem packages. (see https://rubygems.org/ )
 - [git](https://docs.pyinfra.com/en/latest/operations/git.html): Manage git repositories and configuration.
 - [go](https://docs.pyinfra.com/en/latest/operations/go.html): Manage Go (Golang) binary packages installed via ``go install``.
@@ -37,9 +38,12 @@
 - [launchd](https://docs.pyinfra.com/en/latest/operations/launchd.html): Manage launchd services.
 - [lxd](https://docs.pyinfra.com/en/latest/operations/lxd.html): The LXD modules manage LXD containers
 - [mysql](https://docs.pyinfra.com/en/latest/operations/mysql.html): Manage MySQL databases, users and privileges.
+- [nix](https://docs.pyinfra.com/en/latest/operations/nix.html): Manage Nix packages with ``nix profile``, Nix channels and the Nix store. Needs Nix 2.20 or later. See https://nixos.org/
+- [nixos](https://docs.pyinfra.com/en/latest/operations/nixos.html): Manage NixOS systems: rebuild the configuration, roll back and clean old generations. See https://nixos.org/
 - [npm](https://docs.pyinfra.com/en/latest/operations/npm.html): Manage npm (aka node aka Node.js) packages.
 - [openrc](https://docs.pyinfra.com/en/latest/operations/openrc.html): Manage OpenRC init services.
-- [opkg](https://docs.pyinfra.com/en/latest/operations/opkg.html): Manage packages on OpenWrt using opkg + ``update`` - update local copy of package information + ``packages`` - install and remove packages
+- [openwrt](https://docs.pyinfra.com/en/latest/operations/openwrt.html): Operations specific to the [OpenWrt](https://openwrt.org) distribution.
+- [opkg](https://docs.pyinfra.com/en/latest/operations/opkg.html): .. warning:: This module is deprecated and will be removed in future version of pyinfra. Use [openwrt.opkg](../operations/openwrt.md) or [openwrt.packages](../operations/openwrt...
 - [pacman](https://docs.pyinfra.com/en/latest/operations/pacman.html): Manage pacman packages. (Arch Linux package manager)
 - [pip](https://docs.pyinfra.com/en/latest/operations/pip.html): Manage pip (python) packages. Compatible globally or inside a virtualenv (virtual environment).
 - [pipx](https://docs.pyinfra.com/en/latest/operations/pipx.html): Manage pipx (python) applications.
@@ -91,9 +95,12 @@
 - [launchd](https://docs.pyinfra.com/en/latest/facts/launchd.html): Service Management, System
 - [lxd](https://docs.pyinfra.com/en/latest/facts/lxd.html): Containers, System
 - [mysql](https://docs.pyinfra.com/en/latest/facts/mysql.html): Database, System
+- [nix](https://docs.pyinfra.com/en/latest/facts/nix.html): Package Manager, System
+- [nixos](https://docs.pyinfra.com/en/latest/facts/nixos.html): Configuration Management, System
 - [npm](https://docs.pyinfra.com/en/latest/facts/npm.html): Package Manager, Javascript
 - [openrc](https://docs.pyinfra.com/en/latest/facts/openrc.html): Service Management, System
-- [opkg](https://docs.pyinfra.com/en/latest/facts/opkg.html): Gather the information provided by ``opkg`` on OpenWrt systems: + ``opkg`` configuration + feeds configuration + list of installed packages + list of packages with available upg...
+- [openwrt](https://docs.pyinfra.com/en/latest/facts/openwrt.html): Facts specific to the [OpenWrt](https://www.openwrt.org) distribution.
+- [opkg](https://docs.pyinfra.com/en/latest/facts/opkg.html): .. warning:: This module is deprecated and will be removed in future version of pyinfra. Use [openwrt.opkg](../operations/openwrt.md) or [openwrt.packages](../operations/openwrt...
 - [pacman](https://docs.pyinfra.com/en/latest/facts/pacman.html): Package Manager, System
 - [pip](https://docs.pyinfra.com/en/latest/facts/pip.html): Package Manager, Python
 - [pipx](https://docs.pyinfra.com/en/latest/facts/pipx.html): Package Manager, Python
@@ -113,7 +120,7 @@
 - [systemd](https://docs.pyinfra.com/en/latest/facts/systemd.html): Service Management, System
 - [sysvinit](https://docs.pyinfra.com/en/latest/facts/sysvinit.html): Service Management, System
 - [upstart](https://docs.pyinfra.com/en/latest/facts/upstart.html): Service Management, System
-- [uv](https://docs.pyinfra.com/en/latest/facts/uv.html): Present information provided by ``uv``: + available and installed versions of Python + installed Python packages and their versions + where the installed versions of Python are...
+- [uv](https://docs.pyinfra.com/en/latest/facts/uv.html): Present information provided by ``uv``: + available and installed versions of Python + the version of Python a request such as ``3.13`` or a path resolves to + installed Python...
 - [vzctl](https://docs.pyinfra.com/en/latest/facts/vzctl.html): Containers, System
 - [xbps](https://docs.pyinfra.com/en/latest/facts/xbps.html): Package Manager, System
 - [yum](https://docs.pyinfra.com/en/latest/facts/yum.html): Package Manager, System
