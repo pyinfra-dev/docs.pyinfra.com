@@ -1595,8 +1595,14 @@ are applied: <code>doas</code> -&gt; <code>dzdo</code> -&gt; <code>sudo</code> -
 </tr>
 <tr>
 <td><code>_stdin</code></td>
-<td>String or buffer to send to the stdin of any commands.</td>
-<td><code>str | list[str] | Iterable[str]</code></td>
+<td>String or buffer to send to the stdin of any commands. Text is sent line by line; <code>bytes</code> and binary buffers are streamed through unaltered. A seekable stream shared by multiple hosts is read independently by each host; a non-seekable stream can only be used once and is refused if shared.</td>
+<td><code>str | bytes | bytearray | memoryview | list[str] | IO[bytes] | Iterable[str]</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>_stdout</code></td>
+<td>Binary buffer to stream the stdout of any commands into. Output sent there is not decoded, printed, or included in the command result. A sink shared by multiple hosts receives concurrent writes.</td>
+<td><code>IO[bytes] | Iterable[bytes]</code></td>
 <td></td>
 </tr>
 <tr>
