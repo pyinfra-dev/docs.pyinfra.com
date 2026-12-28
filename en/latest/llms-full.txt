@@ -5295,7 +5295,7 @@ Clone/pull git repositories.
 + src: the git source URL
 + dest: directory to clone to
 + branch: branch to pull/checkout
-+ pull: pull any changes for the branch
++ pull: pull any changes for the branch; skipped when `branch` is a tag or commit
 + rebase: when pulling, use `--rebase`
 + user: chown files to this user after
 + group: chown files to this group after
@@ -5304,7 +5304,8 @@ Clone/pull git repositories.
   with the host and port read from `src`
 + update_submodules: update any git submodules
 + recursive_submodules: update git submodules recursively
-+ depth: truncate clone, fetch and pull history to the specified number of commits
++ depth: truncate clone history to the specified number of commits; fetches and pulls
+  only add new commits on top of the existing shallow history
 + fetch_tags: Whether all tags should be fetched prior to attempting to
   check out the specified revision.
 + force: Execute `fetch`, `pull` and `checkout` commands with `--force`.
@@ -9309,6 +9310,8 @@ Source: https://docs.pyinfra.com/en/latest/facts/git.html
 ### `git.GitBranch`
 
     host.get_fact(GitBranch, repo)
+
+Returns the checked out branch, or `None` on a detached `HEAD`.
 
 ### `git.GitConfig`
 
