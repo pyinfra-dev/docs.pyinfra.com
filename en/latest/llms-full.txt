@@ -6351,29 +6351,46 @@ Operations taking a `directory` run pnpm inside it rather than under pnpm's
 `--dir`, so corepack - which resolves the pnpm version from the working
 directory - picks up the project's `packageManager` pin. No `_chdir` needed.
 
-### `pnpm.install(directory: 'str', *, frozen_lockfile: 'bool | None' = None, ignore_scripts: 'bool' = False, package_import_method: "Literal['auto', 'clone', 'copy', 'hardlink'] | None" = None)`
+### `pnpm.install(directory: 'str', *, filter: 'str | list[str] | None' = None, frozen_lockfile: 'bool | None' = None, ignore_scripts: 'bool' = False, package_import_method: "Literal['auto', 'clone', 'copy', 'hardlink'] | None" = None, force: 'bool' = False)`
 
 Install every dependency a project declares, as resolved by its lockfile.
 
 + directory: project directory holding `package.json` and `pnpm-lock.yaml`
++ filter: workspace package selector(s) to limit the install to, one `--filter` each
 + frozen_lockfile: fail rather than update an outdated lockfile, defaults to pnpm's own
   behaviour of doing so on CI only
 + ignore_scripts: don't run lifecycle scripts of the project or the installed packages
 + package_import_method: how packages are placed into `node_modules` from the store,
   one of `auto` (default), `hardlink`, `clone` or `copy`
++ force: reinstall dependencies already in place, refetching any modified in the store
 
 Note:
     The install is skipped when `node_modules` was already built from the lockfile
     now in the directory, so `package.json` edits not yet written to
-    `pnpm-lock.yaml` are missed - deploy both files together.
+    `pnpm-lock.yaml` are missed - deploy both files together. With `force` or
+    `filter` it always runs: that check sees `directory` alone, not the workspace
+    packages a filter selects.
 
-**Example:**
+Workspaces:
+    `filter` takes pnpm's selectors as they are, eg `@acme/*`, `./packages/api`
+    or `@acme/api...` for a package with its dependencies. `directory` may be any
+    directory of the workspace, and is what relative selectors resolve against. pnpm
+    does not fail on a selector matching no package - nothing is installed then.
+
+**Examples:**
 
 ```python
 pnpm.install(
     name="Install app dependencies",
     directory="/opt/app",
     package_import_method="hardlink",
+)
+
+pnpm.install(
+    name="Install the api and the workspace packages it depends on",
+    directory="/opt/monorepo",
+    filter="@acme/api...",
+    frozen_lockfile=True,
 )
 ```
 
@@ -6412,12 +6429,13 @@ pnpm.packages(
 ```
 
 
-### `pnpm.run(script: 'str', directory: 'str', *, args: 'str | list[str] | None' = None, if_present: 'bool' = False)`
+### `pnpm.run(script: 'str', directory: 'str', *, filter: 'str | list[str] | None' = None, args: 'str | list[str] | None' = None, if_present: 'bool' = False)`
 
 Run one of a project's `package.json` scripts.
 
 + script: name of the script to run
 + directory: project directory holding `package.json`
++ filter: workspace package selector(s) to run the script in, one `--filter` each
 + args: argument(s) to append to the script's own command line, one per item
 + if_present: succeed quietly when the project has no such script, instead of failing
 
@@ -6425,7 +6443,11 @@ Not idempotent: the script runs on every deploy. To build only when something ne
 arrived, gate it with `_if` on whatever delivered the source - the checkout, not
 the dependency install, which reports no change when only application code moved.
 
-**Example:**
+Workspaces:
+    With `filter` the script runs in each selected package that has it, and
+    `if_present` applies when none does. Selectors work as in `pnpm.install`.
+
+**Examples:**
 
 ```python
 checkout = git.repo(src="git@github.com:me/app.git", dest="/opt/app", branch=VERSION)
@@ -6436,6 +6458,13 @@ pnpm.run(
     script="build",
     directory="/opt/app",
     _if=checkout.did_change,
+)
+
+pnpm.run(
+    name="Build two packages of a workspace",
+    script="build",
+    directory="/opt/monorepo",
+    filter=["@acme/api", "@acme/web"],
 )
 ```
 

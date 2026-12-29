@@ -1307,30 +1307,48 @@ directory - picks up the project's <code>packageManager</code> pin. No <code>_ch
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">pnpm</span><span class="o">.</span><span class="n">install</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>         <span class="n">directory</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>         <span class="o">*</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>         <span class="n">frozen_lockfile</span><span class="p">:</span> <span class="s1">'bool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>         <span class="n">ignore_scripts</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>         <span class="n">package_import_method</span><span class="p">:</span> <span class="s2">"Literal['auto', 'clone', 'copy', 'hardlink'] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>         <span class="nb">filter</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>         <span class="n">frozen_lockfile</span><span class="p">:</span> <span class="s1">'bool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>         <span class="n">ignore_scripts</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>         <span class="n">package_import_method</span><span class="p">:</span> <span class="s2">"Literal['auto', 'clone', 'copy', 'hardlink'] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>         <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>directory</strong>: project directory holding <code>package.json</code> and <code>pnpm-lock.yaml</code></li>
+<li><strong>filter</strong>: workspace package selector(s) to limit the install to, one <code>--filter</code> each</li>
 <li><strong>frozen_lockfile</strong>: fail rather than update an outdated lockfile, defaults to pnpm's own
   behaviour of doing so on CI only</li>
 <li><strong>ignore_scripts</strong>: don't run lifecycle scripts of the project or the installed packages</li>
 <li><strong>package_import_method</strong>: how packages are placed into <code>node_modules</code> from the store,
   one of <code>auto</code> (default), <code>hardlink</code>, <code>clone</code> or <code>copy</code></li>
+<li><strong>force</strong>: reinstall dependencies already in place, refetching any modified in the store</li>
 </ul>
 <p>Note:
     The install is skipped when <code>node_modules</code> was already built from the lockfile
     now in the directory, so <code>package.json</code> edits not yet written to
-    <code>pnpm-lock.yaml</code> are missed - deploy both files together.</p>
-<p><strong>Example:</strong></p>
+    <code>pnpm-lock.yaml</code> are missed - deploy both files together. With <code>force</code> or
+    <code>filter</code> it always runs: that check sees <code>directory</code> alone, not the workspace
+    packages a filter selects.</p>
+<p>Workspaces:
+    <code>filter</code> takes pnpm's selectors as they are, eg <code>@acme/*</code>, <code>./packages/api</code>
+    or <code>@acme/api...</code> for a package with its dependencies. <code>directory</code> may be any
+    directory of the workspace, and is what relative selectors resolve against. pnpm
+    does not fail on a selector matching no package - nothing is installed then.</p>
+<p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">pnpm</span><span class="o">.</span><span class="n">install</span><span class="p">(</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Install app dependencies"</span><span class="p">,</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">directory</span><span class="o">=</span><span class="s2">"/opt/app"</span><span class="p">,</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">package_import_method</span><span class="o">=</span><span class="s2">"hardlink"</span><span class="p">,</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">)</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">pnpm</span><span class="o">.</span><span class="n">install</span><span class="p">(</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Install the api and the workspace packages it depends on"</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">directory</span><span class="o">=</span><span class="s2">"/opt/monorepo"</span><span class="p">,</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="nb">filter</span><span class="o">=</span><span class="s2">"@acme/api..."</span><span class="p">,</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">frozen_lockfile</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Global arguments</p>
@@ -1382,21 +1400,26 @@ directory - picks up the project's <code>packageManager</code> pin. No <code>_ch
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>         <span class="n">script</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>         <span class="n">directory</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>         <span class="o">*</span><span class="p">,</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>         <span class="n">args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>         <span class="n">if_present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="p">)</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>         <span class="nb">filter</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>         <span class="n">args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>         <span class="n">if_present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>script</strong>: name of the script to run</li>
 <li><strong>directory</strong>: project directory holding <code>package.json</code></li>
+<li><strong>filter</strong>: workspace package selector(s) to run the script in, one <code>--filter</code> each</li>
 <li><strong>args</strong>: argument(s) to append to the script's own command line, one per item</li>
 <li><strong>if_present</strong>: succeed quietly when the project has no such script, instead of failing</li>
 </ul>
 <p>Not idempotent: the script runs on every deploy. To build only when something new
 arrived, gate it with <code>_if</code> on whatever delivered the source - the checkout, not
 the dependency install, which reports no change when only application code moved.</p>
-<p><strong>Example:</strong></p>
+<p>Workspaces:
+    With <code>filter</code> the script runs in each selected package that has it, and
+    <code>if_present</code> applies when none does. Selectors work as in <code>pnpm.install</code>.</p>
+<p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">checkout</span> <span class="o">=</span> <span class="n">git</span><span class="o">.</span><span class="n">repo</span><span class="p">(</span><span class="n">src</span><span class="o">=</span><span class="s2">"git@github.com:me/app.git"</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">"/opt/app"</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="n">VERSION</span><span class="p">)</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">pnpm</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="s2">"/opt/app"</span><span class="p">)</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
@@ -1406,6 +1429,13 @@ the dependency install, which reports no change when only application code moved
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">directory</span><span class="o">=</span><span class="s2">"/opt/app"</span><span class="p">,</span>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">_if</span><span class="o">=</span><span class="n">checkout</span><span class="o">.</span><span class="n">did_change</span><span class="p">,</span>
 </span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">pnpm</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Build two packages of a workspace"</span><span class="p">,</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    <span class="n">script</span><span class="o">=</span><span class="s2">"build"</span><span class="p">,</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    <span class="n">directory</span><span class="o">=</span><span class="s2">"/opt/monorepo"</span><span class="p">,</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    <span class="nb">filter</span><span class="o">=</span><span class="p">[</span><span class="s2">"@acme/api"</span><span class="p">,</span> <span class="s2">"@acme/web"</span><span class="p">],</span>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Global arguments</p>
