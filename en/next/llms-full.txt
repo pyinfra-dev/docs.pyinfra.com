@@ -6117,8 +6117,6 @@ Updates pacman repositories.
 
 ### `pacman.upgrade()`
 
-_Stateless:_ This operation always executes commands and is not idempotent.
-
 Upgrades all pacman packages.
 
 ---
@@ -10522,11 +10520,18 @@ Returns installed pacman group members, keyed by group name.
 
     host.get_fact(PacmanPackages)
 
-Returns a dict of installed pacman packages:
+Returns a map of installed pacman packages and if upgrades are available.
+
+Some edge-cases like new dependencies and replacement packages are not represented.
 
 ```python
 {
-    "package_name": ["version"],
+    "package_name": PackageInfo(
+        name="package_name",
+        installed_versions=("1.0.0",),
+        available_version="1.1.0",
+        status=PackageStatus.UPGRADEABLE,
+    ),
 }
 ```
 
