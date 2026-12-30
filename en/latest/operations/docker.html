@@ -1407,9 +1407,10 @@ as inventory directly.</p>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>         <span class="n">no_cache</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>         <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>         <span class="n">builder</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>         <span class="n">build_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker build'</span><span class="p">,</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="p">)</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>         <span class="n">build_cmd</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>path</strong>: build context (local directory or git/http URL)</li>
@@ -1431,8 +1432,10 @@ as inventory directly.</p>
 <li><strong>force</strong>: rebuild even if all provided tags already exist locally</li>
 <li><strong>builder</strong>: optional name passed via <code>--builder</code> to select a buildx
   builder instance (BuildKit only)</li>
-<li><strong>build_cmd</strong>: command used to invoke the build, defaults to <code>docker build</code>;
-  set to <code>"docker buildx build"</code> to force BuildKit</li>
+<li><strong>build_cmd</strong>: command used to invoke the build, defaults to <code>docker build</code>
+  with <code>docker_cmd</code> substituted and shell-quoted; set to
+  <code>"docker buildx build"</code> to force BuildKit</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p>Idempotency is tag-based: when <code>tags</code> is provided and <code>force</code> is false, the
 operation no-ops if every tag already exists on the target. Without <code>tags</code>
@@ -1576,8 +1579,9 @@ interpolation.</p>
 </span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>         <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>         <span class="n">dns</span><span class="p">:</span> <span class="s1">'list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>         <span class="n">command</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-4-27"><a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>    <span class="p">)</span>
+</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-4-27"><a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-4-28"><a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>container</strong>: name to identify the container</li>
@@ -1604,6 +1608,7 @@ interpolation.</p>
 <li><strong>extra_args</strong>: list of additional raw arguments passed to <code>docker container create</code></li>
 <li><strong>dns</strong>: list of dns servers to be used by the container</li>
 <li><strong>command</strong>: custom command to run on container start</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyinfra.operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">docker</span>
@@ -1678,8 +1683,9 @@ interpolation.</p>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>         <span class="n">detach</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>         <span class="n">privileged</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>         <span class="n">tty</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="p">)</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>container</strong>: name or ID of the target container</li>
@@ -1692,6 +1698,7 @@ interpolation.</p>
 <li><strong>detach</strong>: run in the background (maps to <code>--detach</code>)</li>
 <li><strong>privileged</strong>: give extended privileges to the command (maps to <code>--privileged</code>)</li>
 <li><strong>tty</strong>: allocate a pseudo-TTY (maps to <code>--tty</code>)</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p>This operation is not idempotent: it always runs the command. The target
 container must already exist and be running.</p>
@@ -1721,14 +1728,19 @@ container must already exist and be running.</p>
 </div>
 <h2 id="docker-image"><code>docker.image</code><a class="headerlink" href="#docker-image" title="Permanent link">&para;</a></h2>
 <p>Manage Docker images</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">image</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">image</span><span class="p">(</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>         <span class="n">image</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>         <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>image</strong>: Image and tag ex: nginx:alpine</li>
 <li><strong>present</strong>: whether the Docker image should exist</li>
 <li><strong>force</strong>: always pull the image if present is True</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Pull a Docker image</span>
@@ -1751,21 +1763,35 @@ container must already exist and be running.</p>
 </div>
 <h2 id="docker-login"><code>docker.login</code><a class="headerlink" href="#docker-login" title="Permanent link">&para;</a></h2>
 <p>Log in to a Docker registry.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="n">username</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">password</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">server</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">login</span><span class="p">(</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>         <span class="n">username</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>         <span class="n">password</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>         <span class="n">server</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>         <span class="n">force</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>username</strong>: username to authenticate with</li>
 <li><strong>password</strong>: password to authenticate with</li>
-<li><strong>server</strong>: registry server to log in to (defaults to Docker Hub)</li>
-<li><strong>force</strong>: log in even if <code>~/.docker/config.json</code> already has an entry for the server</li>
+<li><strong>server</strong>: registry server to log in to (defaults to Docker Hub for Docker,
+  and to Podman's first <code>unqualified-search-registries</code> entry)</li>
+<li><strong>force</strong>: re-run the login command even if already authenticated</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
-<p>Idempotency is checked against the <code>auths</code> section of
-<code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>: if the server is already
-present, the operation is a no-op. Use <code>force=True</code> to re-run <code>docker
-login</code> (e.g. after rotating credentials).</p>
-<p>The password is piped to <code>docker login --password-stdin</code> so it is not
+<p>Idempotency is checked against the auth files the CLI resolves:
+<code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code> for Docker, and for Podman
+the single file pinned by <code>${REGISTRY_AUTH_FILE}</code> or <code>${DOCKER_CONFIG}</code>,
+otherwise the runtime auth file (<code>$XDG_RUNTIME_DIR/containers/auth.json</code>,
+or <code>/run/containers/$(id -u)/auth.json</code> when unset),
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/containers/auth.json</code> and
+<code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>. If the server is already
+present, the operation is a no-op. Use <code>force=True</code> to re-run the login
+command (e.g. after rotating credentials). A registry whose credentials come
+from a <code>credHelpers</code> helper rather than the auth file is not seen, so it
+re-runs the login on every deploy.</p>
+<p>The password is piped to the <code>login --password-stdin</code> subcommand so it is not
 exposed on the command line, and is masked in pyinfra's command log.</p>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyinfra.operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">docker</span>
@@ -1791,15 +1817,25 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 </div>
 <h2 id="docker-logout"><code>docker.logout</code><a class="headerlink" href="#docker-logout" title="Permanent link">&para;</a></h2>
 <p>Log out of a Docker registry.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">logout</span><span class="p">(</span><span class="n">server</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">logout</span><span class="p">(</span><span class="n">server</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
-<li><strong>server</strong>: registry server to log out of (defaults to Docker Hub)</li>
+<li><strong>server</strong>: registry server to log out of (defaults to Docker Hub for Docker,
+  and to Podman's first <code>unqualified-search-registries</code> entry)</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
-<p>No-ops when the server is not present in
-<code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>.</p>
+<p>No-ops when the server is not present in the file the logout command
+edits: <code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code> for Docker, and for
+Podman the file pinned by <code>${REGISTRY_AUTH_FILE}</code> or <code>${DOCKER_CONFIG}</code>,
+or the runtime auth file (<code>$XDG_RUNTIME_DIR/containers/auth.json</code>, or
+<code>/run/containers/$(id -u)/auth.json</code> when unset) when neither is set.
+Entries in the other Podman auth files are not removed by
+<code>podman logout</code> and are therefore treated as logged out for Podman.
+A registry whose credentials are held by a credential helper
+(<code>credHelpers</code>) is likewise treated as logged out, since
+<code>DockerAuths</code> cannot query the helper.</p>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyinfra.operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">docker</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
@@ -1834,8 +1870,9 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 </span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>         <span class="n">attachable</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 </span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>         <span class="n">internal</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>    <span class="p">)</span>
+</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-14-19"><a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>network</strong>: Network name</li>
@@ -1853,6 +1890,7 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 <li><strong>attachable</strong>: Enable manual container attachment</li>
 <li><strong>present</strong>: whether the Docker network should exist</li>
 <li><strong>internal</strong>: restrict external connectivity for the network</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p>Existing networks are not reconfigured when their options differ.</p>
 <p><strong>Examples:</strong></p>
@@ -1875,8 +1913,9 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 </span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 </span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>         <span class="n">enabled</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 </span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>         <span class="n">plugin_options</span><span class="p">:</span> <span class="s1">'dict[str, str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>    <span class="p">)</span>
+</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-16-9"><a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>plugin</strong>: Plugin name</li>
@@ -1884,6 +1923,7 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 <li><strong>present</strong>: Whether the plugin should be installed</li>
 <li><strong>enabled</strong>: Whether the plugin should be enabled</li>
 <li><strong>plugin_options</strong>: Options to pass to the plugin</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Install and enable a Docker plugin</span>
@@ -1906,14 +1946,19 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 <p>This operation will always execute commands and is not idempotent.</p>
 </div>
 <p>Execute a docker system prune.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">prune</span><span class="p">(</span><span class="nb">all</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">volumes</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="nb">filter</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">docker</span><span class="o">.</span><span class="n">prune</span><span class="p">(</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>         <span class="nb">all</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>         <span class="n">volumes</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>         <span class="nb">filter</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>all</strong>: Remove all unused images not just dangling ones</li>
 <li><strong>volumes</strong>: Prune anonymous volumes</li>
 <li><strong>filter</strong>: Provide filter values (e.g. "label=<key>=<value>" or "until=24h")</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Remove dangling images</span>
@@ -1946,8 +1991,9 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 </span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>         <span class="n">labels</span><span class="p">:</span> <span class="s1">'list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>         <span class="n">options</span><span class="p">:</span> <span class="s1">'list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-20-8"><a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>    <span class="p">)</span>
+</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>         <span class="n">docker_cmd</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'docker'</span><span class="p">,</span>
+</span><span id="__span-20-8"><a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-20-9"><a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>volume</strong>: Volume name</li>
@@ -1955,6 +2001,7 @@ exposed on the command line, and is masked in pyinfra's command log.</p>
 <li><strong>labels</strong>: Label list to attach in the volume</li>
 <li><strong>options</strong>: Driver-specific options</li>
 <li><strong>present</strong>: whether the Docker volume should exist</li>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code> (e.g. <code>podman</code>)</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Create a Docker volume</span>

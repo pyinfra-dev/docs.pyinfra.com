@@ -1566,13 +1566,34 @@ of the current inventory host. See the :doc:<code>../connectors/docker</code> to
 inventory directly.</p>
 <p>See also: <a href="../operations/docker.html">operations/docker</a>.</p>
 <h2 id="docker-DockerAuths"><code>docker.DockerAuths</code><a class="headerlink" href="#docker-DockerAuths" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerAuths</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerAuths</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">,</span> <span class="n">merged</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns the list of registry servers the current user is authenticated
-against, read from <code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>.</p>
-<p>Returns an empty list if no config file exists or no auths are stored.</p>
+against.</p>
+<p>With <code>docker_cmd="docker"</code> the Docker config
+(<code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>) is read.</p>
+<p>With <code>docker_cmd="podman"</code> the auth files Podman itself resolves are
+read. <code>REGISTRY_AUTH_FILE</code> and <code>DOCKER_CONFIG</code> each pin a single file,
+and Podman uses only that file when either is set; otherwise Podman reads
+the runtime auth file (<code>$XDG_RUNTIME_DIR/containers/auth.json</code>, or
+<code>/run/containers/$(id -u)/auth.json</code> when that variable is unset), the
+XDG config auth file
+(<code>${XDG_CONFIG_HOME:-$HOME/.config}/containers/auth.json</code>) and the
+Docker config (<code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>).</p>
+<p>Returns an empty list if no config file exists or no auths are stored, or
+when the credentials are held by a credential helper: entries under
+<code>credHelpers</code> are resolved by an external binary that this command cannot
+invoke, so such a registry is not reported.</p>
+<ul>
+<li><strong>docker_cmd</strong>: Docker-compatible CLI to substitute for <code>docker</code></li>
+<li><strong>merged</strong>: when <code>True</code> (the default) the auths from every file Podman
+  reads are merged, which is what <code>docker.login</code> relies on for
+  idempotency. <code>docker.logout</code> passes <code>False</code> for Podman because
+  <code>podman logout</code> only edits the pinned file, or the runtime auth file
+  when neither variable is set.</li>
+</ul>
 <h2 id="docker-DockerContainer"><code>docker.DockerContainer</code><a class="headerlink" href="#docker-DockerContainer" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerContainer</span><span class="p">,</span> <span class="n">object_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerContainer</span><span class="p">,</span> <span class="n">object_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns <code>docker inspect</code> output for a single Docker container.</p>
 <h2 id="docker-DockerContainerEnvs"><code>docker.DockerContainerEnvs</code><a class="headerlink" href="#docker-DockerContainerEnvs" title="Permanent link">&para;</a></h2>
@@ -1580,7 +1601,7 @@ against, read from <code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>.</p>
 </span></code></pre></div>
 <p>Returns environment variables for all Docker containers, keyed by container ID.</p>
 <h2 id="docker-DockerContainerFsChanges"><code>docker.DockerContainerFsChanges</code><a class="headerlink" href="#docker-DockerContainerFsChanges" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerContainerFsChanges</span><span class="p">,</span> <span class="n">container_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerContainerFsChanges</span><span class="p">,</span> <span class="n">container_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns filesystem changes for a single container (<code>docker diff</code>) as a list of
 <code>{"path": ..., "change": "A"|"C"|"D"}</code> entries.</p>
@@ -1601,7 +1622,7 @@ against, read from <code>${DOCKER_CONFIG:-$HOME/.docker}/config.json</code>.</p>
 </span></code></pre></div>
 <p>Returns published port bindings for all Docker containers, keyed by container ID.</p>
 <h2 id="docker-DockerContainerProcesses"><code>docker.DockerContainerProcesses</code><a class="headerlink" href="#docker-DockerContainerProcesses" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerContainerProcesses</span><span class="p">,</span> <span class="n">container_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerContainerProcesses</span><span class="p">,</span> <span class="n">container_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns processes running inside a single container (<code>docker top</code>) as a list of
 column dicts. Column names follow the <code>ps</code> output header.</p>
@@ -1615,11 +1636,11 @@ of dicts (one entry per container).</p>
 </span></code></pre></div>
 <p>Returns <code>docker inspect</code> output for all Docker containers.</p>
 <h2 id="docker-DockerImage"><code>docker.DockerImage</code><a class="headerlink" href="#docker-DockerImage" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerImage</span><span class="p">,</span> <span class="n">object_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerImage</span><span class="p">,</span> <span class="n">object_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns <code>docker inspect</code> output for a single Docker image.</p>
 <h2 id="docker-DockerImageHistory"><code>docker.DockerImageHistory</code><a class="headerlink" href="#docker-DockerImageHistory" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerImageHistory</span><span class="p">,</span> <span class="n">image_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerImageHistory</span><span class="p">,</span> <span class="n">image_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns the layer history of a single image (<code>docker history</code>) as a list of dicts.</p>
 <h2 id="docker-DockerImageLabels"><code>docker.DockerImageLabels</code><a class="headerlink" href="#docker-DockerImageLabels" title="Permanent link">&para;</a></h2>
@@ -1635,7 +1656,7 @@ of dicts (one entry per container).</p>
 </span></code></pre></div>
 <p>Returns <code>docker inspect</code> output for all Docker images.</p>
 <h2 id="docker-DockerNetwork"><code>docker.DockerNetwork</code><a class="headerlink" href="#docker-DockerNetwork" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerNetwork</span><span class="p">,</span> <span class="n">object_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerNetwork</span><span class="p">,</span> <span class="n">object_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns <code>docker inspect</code> output for a single Docker network.</p>
 <h2 id="docker-DockerNetworkLabels"><code>docker.DockerNetworkLabels</code><a class="headerlink" href="#docker-DockerNetworkLabels" title="Permanent link">&para;</a></h2>
@@ -1647,7 +1668,7 @@ of dicts (one entry per container).</p>
 </span></code></pre></div>
 <p>Returns <code>docker inspect</code> output for all Docker networks.</p>
 <h2 id="docker-DockerPlugin"><code>docker.DockerPlugin</code><a class="headerlink" href="#docker-DockerPlugin" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerPlugin</span><span class="p">,</span> <span class="n">object_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerPlugin</span><span class="p">,</span> <span class="n">object_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns <code>docker plugin inspect</code> output for a single Docker plugin.</p>
 <h2 id="docker-DockerPlugins"><code>docker.DockerPlugins</code><a class="headerlink" href="#docker-DockerPlugins" title="Permanent link">&para;</a></h2>
@@ -1655,7 +1676,7 @@ of dicts (one entry per container).</p>
 </span></code></pre></div>
 <p>Returns <code>docker plugin inspect</code> output for all Docker plugins.</p>
 <h2 id="docker-DockerSingleMixin"><code>docker.DockerSingleMixin</code><a class="headerlink" href="#docker-DockerSingleMixin" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerSingleMixin</span><span class="p">,</span> <span class="n">object_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerSingleMixin</span><span class="p">,</span> <span class="n">object_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="docker-DockerSystemInfo"><code>docker.DockerSystemInfo</code><a class="headerlink" href="#docker-DockerSystemInfo" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerSystemInfo</span><span class="p">)</span>
@@ -1666,7 +1687,7 @@ of dicts (one entry per container).</p>
 </span></code></pre></div>
 <p>Returns the Docker version.</p>
 <h2 id="docker-DockerVolume"><code>docker.DockerVolume</code><a class="headerlink" href="#docker-DockerVolume" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerVolume</span><span class="p">,</span> <span class="n">object_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">host</span><span class="o">.</span><span class="n">get_fact</span><span class="p">(</span><span class="n">DockerVolume</span><span class="p">,</span> <span class="n">object_id</span><span class="p">,</span> <span class="n">docker_cmd</span><span class="o">=</span><span class="s1">'docker'</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Returns <code>docker inspect</code> output for a single Docker container.</p>
 <h2 id="docker-DockerVolumeLabels"><code>docker.DockerVolumeLabels</code><a class="headerlink" href="#docker-DockerVolumeLabels" title="Permanent link">&para;</a></h2>

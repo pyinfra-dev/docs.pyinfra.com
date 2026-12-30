@@ -3693,7 +3693,7 @@ Manager Docker containers, volumes and networks. These operations allow you to m
 the view of the current inventory host. See the :doc:`../connectors/docker` to use Docker containers
 as inventory directly.
 
-### `docker.build(path: 'str', tags: 'str | list[str] | None' = None, dockerfile: 'str | None' = None, build_args: 'dict[str, str] | None' = None, labels: 'dict[str, str] | None' = None, target: 'str | None' = None, platform: 'str | None' = None, network: 'str | None' = None, cache_from: 'str | list[str] | None' = None, cache_to: 'str | list[str] | None' = None, secrets: 'list[str] | None' = None, pull: 'bool' = False, no_cache: 'bool' = False, force: 'bool' = False, builder: 'str | None' = None, build_cmd: 'str' = 'docker build')`
+### `docker.build(path: 'str', tags: 'str | list[str] | None' = None, dockerfile: 'str | None' = None, build_args: 'dict[str, str] | None' = None, labels: 'dict[str, str] | None' = None, target: 'str | None' = None, platform: 'str | None' = None, network: 'str | None' = None, cache_from: 'str | list[str] | None' = None, cache_to: 'str | list[str] | None' = None, secrets: 'list[str] | None' = None, pull: 'bool' = False, no_cache: 'bool' = False, force: 'bool' = False, builder: 'str | None' = None, build_cmd: 'str | None' = None, docker_cmd: 'str' = 'docker')`
 
 Build a Docker image from a context directory or URL.
 
@@ -3716,8 +3716,10 @@ Build a Docker image from a context directory or URL.
 + force: rebuild even if all provided tags already exist locally
 + builder: optional name passed via `--builder` to select a buildx
   builder instance (BuildKit only)
-+ build_cmd: command used to invoke the build, defaults to `docker build`;
-  set to `"docker buildx build"` to force BuildKit
++ build_cmd: command used to invoke the build, defaults to `docker build`
+  with `docker_cmd` substituted and shell-quoted; set to
+  `"docker buildx build"` to force BuildKit
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 Idempotency is tag-based: when `tags` is provided and `force` is false, the
 operation no-ops if every tag already exists on the target. Without `tags`
@@ -3822,7 +3824,7 @@ docker.compose(
 ```
 
 
-### `docker.container(container: 'str', image: 'str' = '', ports: 'list[str] | None' = None, networks: 'list[str] | None' = None, volumes: 'list[str] | None' = None, env_vars: 'list[str] | None' = None, env_files: 'list[str] | None' = None, labels: 'list[str] | None' = None, pull_always: 'bool' = False, present: 'bool' = True, force: 'bool' = False, start: 'bool' = True, restart_policy: 'str | None' = None, auto_remove: 'bool' = False, mounts: 'list[str] | None' = None, privileged: 'bool' = False, hostname: 'str | None' = None, entrypoint: 'str | None' = None, user: 'str | None' = None, cpus: 'float | None' = None, memory: 'str | None' = None, extra_args: 'list[str] | None' = None, dns: 'list[str] | None' = None, command: 'str | None' = None)`
+### `docker.container(container: 'str', image: 'str' = '', ports: 'list[str] | None' = None, networks: 'list[str] | None' = None, volumes: 'list[str] | None' = None, env_vars: 'list[str] | None' = None, env_files: 'list[str] | None' = None, labels: 'list[str] | None' = None, pull_always: 'bool' = False, present: 'bool' = True, force: 'bool' = False, start: 'bool' = True, restart_policy: 'str | None' = None, auto_remove: 'bool' = False, mounts: 'list[str] | None' = None, privileged: 'bool' = False, hostname: 'str | None' = None, entrypoint: 'str | None' = None, user: 'str | None' = None, cpus: 'float | None' = None, memory: 'str | None' = None, extra_args: 'list[str] | None' = None, dns: 'list[str] | None' = None, command: 'str | None' = None, docker_cmd: 'str' = 'docker')`
 
 Manage Docker containers
 
@@ -3850,6 +3852,7 @@ Manage Docker containers
 + extra_args: list of additional raw arguments passed to `docker container create`
 + dns: list of dns servers to be used by the container
 + command: custom command to run on container start
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 **Examples:**
 
@@ -3909,7 +3912,7 @@ docker.container(
 ```
 
 
-### `docker.container_exec(container: 'str', command: 'str | list[str]', user: 'str | None' = None, workdir: 'str | None' = None, env: 'dict[str, str] | None' = None, detach: 'bool' = False, privileged: 'bool' = False, tty: 'bool' = False)`
+### `docker.container_exec(container: 'str', command: 'str | list[str]', user: 'str | None' = None, workdir: 'str | None' = None, env: 'dict[str, str] | None' = None, detach: 'bool' = False, privileged: 'bool' = False, tty: 'bool' = False, docker_cmd: 'str' = 'docker')`
 
 _Stateless:_ This operation always executes commands and is not idempotent.
 
@@ -3925,6 +3928,7 @@ Run a command inside an existing Docker container (`docker exec`).
 + detach: run in the background (maps to `--detach`)
 + privileged: give extended privileges to the command (maps to `--privileged`)
 + tty: allocate a pseudo-TTY (maps to `--tty`)
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 This operation is not idempotent: it always runs the command. The target
 container must already exist and be running.
@@ -3953,13 +3957,14 @@ docker.container_exec(
 ```
 
 
-### `docker.image(image: 'str', present: 'bool' = True, force: 'bool' = False)`
+### `docker.image(image: 'str', present: 'bool' = True, force: 'bool' = False, docker_cmd: 'str' = 'docker')`
 
 Manage Docker images
 
 + image: Image and tag ex: nginx:alpine
 + present: whether the Docker image should exist
 + force: always pull the image if present is True
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 **Examples:**
 
@@ -3980,21 +3985,30 @@ docker.image(
 ```
 
 
-### `docker.login(username: 'str', password: 'str', server: 'str | None' = None, force: 'bool' = False)`
+### `docker.login(username: 'str', password: 'str', server: 'str | None' = None, force: 'bool' = False, docker_cmd: 'str' = 'docker')`
 
 Log in to a Docker registry.
 
 + username: username to authenticate with
 + password: password to authenticate with
-+ server: registry server to log in to (defaults to Docker Hub)
-+ force: log in even if `~/.docker/config.json` already has an entry for the server
++ server: registry server to log in to (defaults to Docker Hub for Docker,
+  and to Podman's first `unqualified-search-registries` entry)
++ force: re-run the login command even if already authenticated
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
-Idempotency is checked against the `auths` section of
-`${DOCKER_CONFIG:-$HOME/.docker}/config.json`: if the server is already
-present, the operation is a no-op. Use `force=True` to re-run `docker
-login` (e.g. after rotating credentials).
+Idempotency is checked against the auth files the CLI resolves:
+`${DOCKER_CONFIG:-$HOME/.docker}/config.json` for Docker, and for Podman
+the single file pinned by `${REGISTRY_AUTH_FILE}` or `${DOCKER_CONFIG}`,
+otherwise the runtime auth file (`$XDG_RUNTIME_DIR/containers/auth.json`,
+or `/run/containers/$(id -u)/auth.json` when unset),
+`${XDG_CONFIG_HOME:-$HOME/.config}/containers/auth.json` and
+`${DOCKER_CONFIG:-$HOME/.docker}/config.json`. If the server is already
+present, the operation is a no-op. Use `force=True` to re-run the login
+command (e.g. after rotating credentials). A registry whose credentials come
+from a `credHelpers` helper rather than the auth file is not seen, so it
+re-runs the login on every deploy.
 
-The password is piped to `docker login --password-stdin` so it is not
+The password is piped to the `login --password-stdin` subcommand so it is not
 exposed on the command line, and is masked in pyinfra's command log.
 
 **Examples:**
@@ -4019,14 +4033,24 @@ docker.login(
 ```
 
 
-### `docker.logout(server: 'str | None' = None)`
+### `docker.logout(server: 'str | None' = None, docker_cmd: 'str' = 'docker')`
 
 Log out of a Docker registry.
 
-+ server: registry server to log out of (defaults to Docker Hub)
++ server: registry server to log out of (defaults to Docker Hub for Docker,
+  and to Podman's first `unqualified-search-registries` entry)
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
-No-ops when the server is not present in
-`${DOCKER_CONFIG:-$HOME/.docker}/config.json`.
+No-ops when the server is not present in the file the logout command
+edits: `${DOCKER_CONFIG:-$HOME/.docker}/config.json` for Docker, and for
+Podman the file pinned by `${REGISTRY_AUTH_FILE}` or `${DOCKER_CONFIG}`,
+or the runtime auth file (`$XDG_RUNTIME_DIR/containers/auth.json`, or
+`/run/containers/$(id -u)/auth.json` when unset) when neither is set.
+Entries in the other Podman auth files are not removed by
+`podman logout` and are therefore treated as logged out for Podman.
+A registry whose credentials are held by a credential helper
+(`credHelpers`) is likewise treated as logged out, since
+`DockerAuths` cannot query the helper.
 
 **Examples:**
 
@@ -4044,7 +4068,7 @@ docker.logout(name="Log out of Docker Hub")
 ```
 
 
-### `docker.network(network: 'str', driver: 'str' = '', gateway: 'str' = '', ip_range: 'str' = '', ipam_driver: 'str' = '', subnet: 'str' = '', scope: 'str' = '', aux_addresses: 'dict[str, str] | None' = None, opts: 'list[str] | None' = None, ipam_opts: 'list[str] | None' = None, labels: 'list[str] | None' = None, ingress: 'bool' = False, attachable: 'bool' = False, present: 'bool' = True, internal: 'bool' = False)`
+### `docker.network(network: 'str', driver: 'str' = '', gateway: 'str' = '', ip_range: 'str' = '', ipam_driver: 'str' = '', subnet: 'str' = '', scope: 'str' = '', aux_addresses: 'dict[str, str] | None' = None, opts: 'list[str] | None' = None, ipam_opts: 'list[str] | None' = None, labels: 'list[str] | None' = None, ingress: 'bool' = False, attachable: 'bool' = False, present: 'bool' = True, internal: 'bool' = False, docker_cmd: 'str' = 'docker')`
 
 Manage docker networks
 
@@ -4063,6 +4087,7 @@ Manage docker networks
 + attachable: Enable manual container attachment
 + present: whether the Docker network should exist
 + internal: restrict external connectivity for the network
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 Existing networks are not reconfigured when their options differ.
 
@@ -4078,7 +4103,7 @@ docker.network(
 ```
 
 
-### `docker.plugin(plugin: 'str', alias: 'str | None' = None, present: 'bool' = True, enabled: 'bool' = True, plugin_options: 'dict[str, str] | None' = None)`
+### `docker.plugin(plugin: 'str', alias: 'str | None' = None, present: 'bool' = True, enabled: 'bool' = True, plugin_options: 'dict[str, str] | None' = None, docker_cmd: 'str' = 'docker')`
 
 Manage Docker plugins
 
@@ -4087,6 +4112,7 @@ Manage Docker plugins
 + present: Whether the plugin should be installed
 + enabled: Whether the plugin should be enabled
 + plugin_options: Options to pass to the plugin
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 **Examples:**
 
@@ -4103,7 +4129,7 @@ docker.plugin(
 ```
 
 
-### `docker.prune(all: 'bool' = False, volumes: 'bool' = False, filter: 'str' = '')`
+### `docker.prune(all: 'bool' = False, volumes: 'bool' = False, filter: 'str' = '', docker_cmd: 'str' = 'docker')`
 
 _Stateless:_ This operation always executes commands and is not idempotent.
 
@@ -4112,6 +4138,7 @@ Execute a docker system prune.
 + all: Remove all unused images not just dangling ones
 + volumes: Prune anonymous volumes
 + filter: Provide filter values (e.g. "label=<key>=<value>" or "until=24h")
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 **Examples:**
 
@@ -4136,7 +4163,7 @@ docker.prune(
 ```
 
 
-### `docker.volume(volume: 'str', driver: 'str' = '', labels: 'list[str] | None' = None, options: 'list[str] | None' = None, present: 'bool' = True)`
+### `docker.volume(volume: 'str', driver: 'str' = '', labels: 'list[str] | None' = None, options: 'list[str] | None' = None, present: 'bool' = True, docker_cmd: 'str' = 'docker')`
 
 Manage Docker volumes
 
@@ -4145,6 +4172,7 @@ Manage Docker volumes
 + labels: Label list to attach in the volume
 + options: Driver-specific options
 + present: whether the Docker volume should exist
++ docker_cmd: Docker-compatible CLI to substitute for `docker` (e.g. `podman`)
 
 **Examples:**
 
@@ -6468,6 +6496,245 @@ pnpm.run(
 )
 ```
 
+
+---
+
+## Operations: podman
+
+Source: https://docs.pyinfra.com/en/latest/operations/podman.html
+
+Operations for managing Podman containers, images, volumes, networks, and
+registry authentication.
+
+These operations are thin proxies around the equivalent Docker operations,
+routing all commands through the `podman` CLI instead of `docker`.
+
+`podman` does not provide a `plugin` command, so there is no
+`podman.plugin` proxy. `podman.network` does not support the `--scope`,
+`--ingress`, `--attachable`, `--aux-address` and `--ipam-opt` flags;
+passing any of them raises :class:`~pyinfra.api.exceptions.OperationError`.
+
+### `podman.build(path: 'str', tags: 'str | list[str] | None' = None, dockerfile: 'str | None' = None, build_args: 'dict[str, str] | None' = None, labels: 'dict[str, str] | None' = None, target: 'str | None' = None, platform: 'str | None' = None, network: 'str | None' = None, cache_from: 'str | list[str] | None' = None, cache_to: 'str | list[str] | None' = None, secrets: 'list[str] | None' = None, pull: 'bool' = False, no_cache: 'bool' = False, force: 'bool' = False, builder: 'str | None' = None, build_cmd: 'str | None' = None)`
+
+Build a Podman image from a Containerfile or Dockerfile.
+
+Proxy around :func:`pyinfra.operations.docker.build`; the build runs
+through `podman build` instead of `docker build` (`docker_cmd` is
+fixed to `podman`). Passing `build_cmd` overrides the command the
+build is invoked with, including the binary, so it can run a different
+engine.
+
++ path: build context (local directory or git/http URL)
++ tags: tag or list of tags to apply to the built image (maps to `-t`)
++ dockerfile: path to the Dockerfile (maps to `-f`; relative to the context)
++ build_args: `--build-arg` values as a mapping
++ labels: `--label` values as a mapping
++ target: `--target` stage for multi-stage Dockerfiles
++ platform: `--platform` (e.g. `linux/amd64`)
++ network: `--network` (e.g. `host`)
++ cache_from: not supported; `podman build` expects a plain cache
+  repository, not the BuildKit backend specs this operation accepts —
+  raises `OperationError`
++ cache_to: not supported, for the same reason as `cache_from` —
+  raises `OperationError`
++ secrets: list of raw `--secret` specs
++ pull: pass `--pull` to always fetch newer base images
++ no_cache: pass `--no-cache`
++ force: rebuild even if all provided tags already exist locally
++ builder: not supported by Podman; raises `OperationError`
++ build_cmd: command used to invoke the build, defaults to `podman build`
+
+### `podman.compose(project_directory: 'str', files: 'str | list[str] | None' = None, project_name: 'str | None' = None, present: 'bool' = True, pull: 'str | None' = None, build: 'bool' = False, force_recreate: 'bool' = False, remove_orphans: 'bool' = True, remove_volumes: 'bool' = False)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Deploy a Podman Compose stack on the target.
+
+Proxy around :func:`pyinfra.operations.docker.compose`; compose runs
+through `podman compose` instead of `docker compose`
+(`compose_command` is fixed to `podman compose`).
+
++ project_directory: project directory on the target (maps to
+  `--project-directory`). Compose discovers `compose.yaml` /
+  `compose.yml` / `docker-compose.yaml` / `docker-compose.yml` inside
+  this directory by default, as :func:`docker.compose` does.
++ files: optional path or list of paths to specific compose file(s)
++ project_name: compose project name (maps to `--project-name`)
++ present: `True` runs `up -d`, `False` runs `down`
++ pull: policy for `up -d --pull` (`None`, `"always"`, `"missing"`, `"never"`)
++ build: pass `--build` on `up`
++ force_recreate: pass `--force-recreate` on `up`
++ remove_orphans: pass `--remove-orphans` on `up` / `down`
++ remove_volumes: pass `-v` on `down` (only honored when `present=False`)
+
+This operation is not idempotent from pyinfra's perspective: it always
+shells out to compose.
+
+### `podman.container(container: 'str', image: 'str' = '', ports: 'list[str] | None' = None, networks: 'list[str] | None' = None, volumes: 'list[str] | None' = None, env_vars: 'list[str] | None' = None, env_files: 'list[str] | None' = None, labels: 'list[str] | None' = None, pull_always: 'bool' = False, present: 'bool' = True, force: 'bool' = False, start: 'bool' = True, restart_policy: 'str | None' = None, auto_remove: 'bool' = False, mounts: 'list[str] | None' = None, privileged: 'bool' = False, hostname: 'str | None' = None, entrypoint: 'str | None' = None, user: 'str | None' = None, cpus: 'float | None' = None, memory: 'str | None' = None, extra_args: 'list[str] | None' = None, dns: 'list[str] | None' = None, command: 'str | None' = None)`
+
+Manage Podman containers.
+
+Proxy around :func:`pyinfra.operations.docker.container`; every command
+runs through `podman` instead of `docker` (`docker_cmd` is fixed
+to `podman`).
+
++ container: container name or ID
++ image: image to run, ex: nginx:alpine
++ ports: list of port mappings (`host:container`)
++ networks: list of networks to attach the container to
++ volumes: list of volumes to mount
++ env_vars: list of environment variables
++ env_files: list of environment files
++ labels: label list to attach to the container
++ pull_always: always pull the image before creating the container
++ present: whether the container should exist
++ force: force removal and recreation of an existing container
++ start: start the container after creation, or stop it when `False` and
+  the container is running
++ restart_policy: restart policy for the container
++ auto_remove: automatically remove the container when it exits
++ mounts: list of mount specifications
++ privileged: run the container in privileged mode
++ hostname: container hostname
++ entrypoint: entrypoint for the container
++ user: user to run the container as
++ cpus: CPU limit
++ memory: memory limit
++ extra_args: additional raw arguments to `podman container create`
++ dns: list of DNS servers to be used by the container
++ command: custom command to run on container start
+
+### `podman.container_exec(container: 'str', command: 'str | list[str]', user: 'str | None' = None, workdir: 'str | None' = None, env: 'dict[str, str] | None' = None, detach: 'bool' = False, privileged: 'bool' = False, tty: 'bool' = False)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Run a command inside an existing Podman container (`podman exec`).
+
+Proxy around :func:`pyinfra.operations.docker.container_exec`; the
+command runs through `podman exec` instead of `docker exec`
+(`docker_cmd` is fixed to `podman`).
+
++ container: name or ID of the target container
++ command: command to run. A string is run through the container's shell
+  (`sh -c`) so pipes/redirects work; a list is passed straight through
+  as `argv` with no shell
++ user: run as this user (maps to `--user`)
++ workdir: working directory inside the container (maps to `--workdir`)
++ env: environment variables to set (maps to repeated `--env`)
++ detach: run in the background (maps to `--detach`)
++ privileged: give extended privileges to the command (maps to `--privileged`)
++ tty: allocate a pseudo-TTY (maps to `--tty`)
+
+This operation is not idempotent: it always runs the command. The target
+container must already exist and be running.
+
+### `podman.image(image: 'str', present: 'bool' = True, force: 'bool' = False)`
+
+Manage Podman images.
+
+Proxy around :func:`pyinfra.operations.docker.image`; every command runs
+through `podman` instead of `docker` (`docker_cmd` is fixed to
+`podman`).
+
++ image: Image and tag ex: nginx:alpine
++ present: whether the Podman image should exist
++ force: always pull the image if present is True
+
+### `podman.login(username: 'str', password: 'str', server: 'str | None' = None, force: 'bool' = False)`
+
+Log in to a Podman registry.
+
+Proxy around :func:`pyinfra.operations.docker.login`; the command runs
+through `podman login` instead of `docker login` (`docker_cmd` is
+fixed to `podman`).
+
+Idempotency is checked against the auth files Podman resolves: the single
+file pinned by `${REGISTRY_AUTH_FILE}` or `${DOCKER_CONFIG}`, or the
+runtime auth file, the XDG config auth file and the Docker config when
+neither is set. If the server is already present, the operation is a
+no-op. Use `force=True` to re-run the login command (e.g. after rotating
+credentials).
+
++ username: username to authenticate with
++ password: password to authenticate with
++ server: registry server to log in to (defaults to Docker Hub)
++ force: log in even if the auth file already has an entry for the server
+
+The password is piped to the `login --password-stdin` subcommand so it
+is not exposed on the command line, and is masked in pyinfra's command log.
+
+### `podman.logout(server: 'str | None' = None)`
+
+Log out of a Podman registry.
+
+Proxy around :func:`pyinfra.operations.docker.logout`; the command runs
+through `podman logout` instead of `docker logout` (`docker_cmd` is
+fixed to `podman`).
+
+No-ops when the server is not present in the file `podman logout` edits:
+the one pinned by `${REGISTRY_AUTH_FILE}` or `${DOCKER_CONFIG}`, or the
+runtime auth file (`$XDG_RUNTIME_DIR/containers/auth.json`, or
+`/run/containers/$(id -u)/auth.json` when unset) when neither is set.
+
++ server: registry server to log out of (defaults to Docker Hub)
+
+### `podman.network(network: 'str', driver: 'str' = '', gateway: 'str' = '', ip_range: 'str' = '', ipam_driver: 'str' = '', subnet: 'str' = '', scope: 'str' = '', aux_addresses: 'dict[str, str] | None' = None, opts: 'list[str] | None' = None, ipam_opts: 'list[str] | None' = None, labels: 'list[str] | None' = None, ingress: 'bool' = False, attachable: 'bool' = False, present: 'bool' = True, internal: 'bool' = False)`
+
+Manage Podman networks.
+
+Proxy around :func:`pyinfra.operations.docker.network`; every command
+runs through `podman` instead of `docker` (`docker_cmd` is fixed
+to `podman`).
+
++ network: network name
++ driver: network driver
++ gateway: IPv4 or IPv6 gateway for the master subnet
++ ip_range: allocate container IPs from a sub-range
++ ipam_driver: IP address management driver
++ subnet: subnet in CIDR format
++ scope: not supported by Podman; leave empty
++ aux_addresses: not supported by Podman; leave empty
++ opts: driver-specific options
++ ipam_opts: not supported by Podman; leave `None`
++ labels: label list to attach to the network
++ ingress: not supported by Podman; leave `False`
++ attachable: not supported by Podman; leave `False`
++ internal: pass `--internal` to `podman network create`
++ present: whether the Podman network should exist
+
+`podman network create` does not support `--scope`, `--ingress`,
+`--attachable`, `--aux-address` or `--ipam-opt`; passing any of
+them raises an `OperationError`.
+
+### `podman.prune(all: 'bool' = False, volumes: 'bool' = False, filter: 'str' = '')`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Prune unused Podman resources.
+
+Proxy around :func:`pyinfra.operations.docker.prune`; the command runs
+through `podman system prune` instead of `docker system prune`
+(`docker_cmd` is fixed to `podman`).
+
++ all: remove all unused images, not just dangling ones
++ volumes: prune anonymous volumes
++ filter: provide filter values (e.g. `label=<key>=<value>` or `until=24h`)
+
+This operation is not idempotent: it always shells out to Podman.
+
+### `podman.volume(volume: 'str', driver: 'str' = '', labels: 'list[str] | None' = None, options: 'list[str] | None' = None, present: 'bool' = True)`
+
+Manage Podman volumes.
+
+Proxy around :func:`pyinfra.operations.docker.volume`; every command
+runs through `podman` instead of `docker` (`docker_cmd` is fixed
+to `podman`).
+
++ volume: volume name
++ driver: volume driver
++ labels: label list to attach to the volume
++ options: driver-specific options
++ present: whether the Podman volume should exist
 
 ---
 
@@ -8869,16 +9136,38 @@ inventory directly.
 
 ### `docker.DockerAuths`
 
-    host.get_fact(DockerAuths)
+    host.get_fact(DockerAuths, docker_cmd, merged)
 
 Returns the list of registry servers the current user is authenticated
-against, read from `${DOCKER_CONFIG:-$HOME/.docker}/config.json`.
+against.
 
-Returns an empty list if no config file exists or no auths are stored.
+With `docker_cmd="docker"` the Docker config
+(`${DOCKER_CONFIG:-$HOME/.docker}/config.json`) is read.
+
+With `docker_cmd="podman"` the auth files Podman itself resolves are
+read. `REGISTRY_AUTH_FILE` and `DOCKER_CONFIG` each pin a single file,
+and Podman uses only that file when either is set; otherwise Podman reads
+the runtime auth file (`$XDG_RUNTIME_DIR/containers/auth.json`, or
+`/run/containers/$(id -u)/auth.json` when that variable is unset), the
+XDG config auth file
+(`${XDG_CONFIG_HOME:-$HOME/.config}/containers/auth.json`) and the
+Docker config (`${DOCKER_CONFIG:-$HOME/.docker}/config.json`).
+
+Returns an empty list if no config file exists or no auths are stored, or
+when the credentials are held by a credential helper: entries under
+`credHelpers` are resolved by an external binary that this command cannot
+invoke, so such a registry is not reported.
+
++ docker_cmd: Docker-compatible CLI to substitute for `docker`
++ merged: when `True` (the default) the auths from every file Podman
+  reads are merged, which is what `docker.login` relies on for
+  idempotency. `docker.logout` passes `False` for Podman because
+  `podman logout` only edits the pinned file, or the runtime auth file
+  when neither variable is set.
 
 ### `docker.DockerContainer`
 
-    host.get_fact(DockerContainer, object_id)
+    host.get_fact(DockerContainer, object_id, docker_cmd)
 
 Returns `docker inspect` output for a single Docker container.
 
@@ -8890,7 +9179,7 @@ Returns environment variables for all Docker containers, keyed by container ID.
 
 ### `docker.DockerContainerFsChanges`
 
-    host.get_fact(DockerContainerFsChanges, container_id)
+    host.get_fact(DockerContainerFsChanges, container_id, docker_cmd)
 
 Returns filesystem changes for a single container (`docker diff`) as a list of
 `{"path": ..., "change": "A"|"C"|"D"}` entries.
@@ -8921,7 +9210,7 @@ Returns published port bindings for all Docker containers, keyed by container ID
 
 ### `docker.DockerContainerProcesses`
 
-    host.get_fact(DockerContainerProcesses, container_id)
+    host.get_fact(DockerContainerProcesses, container_id, docker_cmd)
 
 Returns processes running inside a single container (`docker top`) as a list of
 column dicts. Column names follow the `ps` output header.
@@ -8941,13 +9230,13 @@ Returns `docker inspect` output for all Docker containers.
 
 ### `docker.DockerImage`
 
-    host.get_fact(DockerImage, object_id)
+    host.get_fact(DockerImage, object_id, docker_cmd)
 
 Returns `docker inspect` output for a single Docker image.
 
 ### `docker.DockerImageHistory`
 
-    host.get_fact(DockerImageHistory, image_id)
+    host.get_fact(DockerImageHistory, image_id, docker_cmd)
 
 Returns the layer history of a single image (`docker history`) as a list of dicts.
 
@@ -8971,7 +9260,7 @@ Returns `docker inspect` output for all Docker images.
 
 ### `docker.DockerNetwork`
 
-    host.get_fact(DockerNetwork, object_id)
+    host.get_fact(DockerNetwork, object_id, docker_cmd)
 
 Returns `docker inspect` output for a single Docker network.
 
@@ -8989,7 +9278,7 @@ Returns `docker inspect` output for all Docker networks.
 
 ### `docker.DockerPlugin`
 
-    host.get_fact(DockerPlugin, object_id)
+    host.get_fact(DockerPlugin, object_id, docker_cmd)
 
 Returns `docker plugin inspect` output for a single Docker plugin.
 
@@ -9001,7 +9290,7 @@ Returns `docker plugin inspect` output for all Docker plugins.
 
 ### `docker.DockerSingleMixin`
 
-    host.get_fact(DockerSingleMixin, object_id)
+    host.get_fact(DockerSingleMixin, object_id, docker_cmd)
 
 ### `docker.DockerSystemInfo`
 
@@ -9017,7 +9306,7 @@ Returns the Docker version.
 
 ### `docker.DockerVolume`
 
-    host.get_fact(DockerVolume, object_id)
+    host.get_fact(DockerVolume, object_id, docker_cmd)
 
 Returns `docker inspect` output for a single Docker container.
 
