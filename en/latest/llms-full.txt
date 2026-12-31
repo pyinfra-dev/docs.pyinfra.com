@@ -7063,6 +7063,135 @@ Wait for runsv for `service` to be available.
 
 ---
 
+## Operations: rustup
+
+Source: https://docs.pyinfra.com/en/latest/operations/rustup.html
+
+Manage Rust toolchains, their targets and components with `rustup`.
+See https://rust-lang.github.io/rustup/
+
+Rustup keeps its toolchains per user, so run these operations as the user that
+owns them. A rustup installed by `rustup-init` lives in `~/.cargo/bin`,
+which is not on the `PATH` of the shell pyinfra runs: add it with `_env`,
+like `_env={"PATH": "/root/.cargo/bin:/usr/bin:/bin"}`.
+
+### `rustup.components(components: 'str | list[str]', toolchain: 'str | None' = None, present: 'bool' = True)`
+
+Add/remove the components of a rustup toolchain.
+
++ components: component or list of components to ensure
++ toolchain: toolchain to manage, defaults to the default toolchain
++ present: whether the components should be installed
+
+Name components as `rustup component add` takes them, like `clippy` or
+`rust-src`. The standard library of another target is better managed as a
+target, with `rustup.targets`.
+
+**Example:**
+
+```python
+from pyinfra.operations import rustup
+rustup.components(
+    name="Add clippy and the Rust sources to the nightly toolchain",
+    components=["clippy", "rust-src"],
+    toolchain="nightly",
+)
+```
+
+
+### `rustup.default(toolchain: 'str')`
+
+Set the default rustup toolchain.
+
++ toolchain: toolchain to make the default
+
+Rustup installs the toolchain when it is missing. Use `rustup.toolchains`
+first to choose the profile it is installed with.
+
+**Example:**
+
+```python
+from pyinfra.operations import rustup
+rustup.default(
+    name="Use the stable toolchain by default",
+    toolchain="stable",
+)
+```
+
+
+### `rustup.targets(targets: 'str | list[str]', toolchain: 'str | None' = None, present: 'bool' = True)`
+
+Add/remove the targets of a rustup toolchain.
+
++ targets: target or list of targets to ensure
++ toolchain: toolchain to manage, defaults to the default toolchain
++ present: whether the targets should be installed
+
+**Example:**
+
+```python
+from pyinfra.operations import rustup
+rustup.targets(
+    name="Add the wasm target to the stable toolchain",
+    targets=["wasm32-unknown-unknown"],
+    toolchain="stable",
+)
+```
+
+
+### `rustup.toolchains(toolchains: 'str | list[str]', present: 'bool' = True, profile: 'str | None' = None)`
+
+Install/remove rustup toolchains.
+
++ toolchains: toolchain or list of toolchains to ensure
++ present: whether the toolchains should be installed
++ profile: profile to install with (`minimal`, `default` or `complete`), defaults
+  to the one rustup is configured with
+
+An installed toolchain is left as it is: `profile` only applies to a new
+one, and `rustup.update` is what brings it up to date. A toolchain given
+without a host, like `stable`, matches an installed one of any host.
+
+**Examples:**
+
+```python
+from pyinfra.operations import rustup
+rustup.toolchains(
+    name="Install the stable and nightly toolchains",
+    toolchains=["stable", "nightly"],
+    profile="minimal",
+)
+
+rustup.toolchains(
+    name="Remove the nightly toolchain",
+    toolchains="nightly",
+    present=False,
+)
+```
+
+
+### `rustup.update(toolchains: 'str | list[str] | None' = None, self_update: 'bool' = False)`
+
+_Stateless:_ This operation always executes commands and is not idempotent.
+
+Update rustup toolchains. Rustup has to ask the network whether an update is
+available, so this always runs.
+
++ toolchains: toolchain or list of toolchains to update, defaults to all of them
++ self_update: whether to update rustup itself as well
+
+**Example:**
+
+```python
+from pyinfra.operations import rustup
+rustup.update(
+    name="Update all Rust toolchains",
+)
+```
+
+
+---
+
 ## Operations: selinux
 
 Source: https://docs.pyinfra.com/en/latest/operations/selinux.html
@@ -11119,6 +11248,78 @@ Returns a dict of name -> status for runit services.
     'dhcpcd': False,         # service is down
     'wpa_supplicant': None,  # service is managed, but not running or down,
                              # possibly in a fail state
+}
+```
+
+
+---
+
+## Facts: rustup
+
+Source: https://docs.pyinfra.com/en/latest/facts/rustup.html
+
+### `rustup.RustupComponents`
+
+    host.get_fact(RustupComponents, toolchain)
+
+Returns a list of the components installed for a rustup toolchain, named as
+rustup lists them: most carry the target they are built for.
+
++ toolchain: toolchain to read, defaults to the active toolchain
+
+Rustup 1.28 and later installs the toolchain when it is missing, so only ask
+for one that `RustupToolchains` reports.
+
+```python
+[
+    "cargo-x86_64-unknown-linux-gnu",
+    "rust-src",
+    "rust-std-x86_64-unknown-linux-gnu",
+    "rustc-x86_64-unknown-linux-gnu",
+]
+```
+
+
+### `rustup.RustupTargets`
+
+    host.get_fact(RustupTargets, toolchain)
+
+Returns a list of the targets installed for a rustup toolchain.
+
++ toolchain: toolchain to read, defaults to the active toolchain
+
+Rustup 1.28 and later installs the toolchain when it is missing, so only ask
+for one that `RustupToolchains` reports.
+
+```python
+[
+    "wasm32-unknown-unknown",
+    "x86_64-unknown-linux-gnu",
+]
+```
+
+
+### `rustup.RustupToolchains`
+
+    host.get_fact(RustupToolchains)
+
+Returns a dict of installed rustup toolchains, keyed by their full name. A
+custom toolchain has its whole name as the channel, and no date or host.
+
+```python
+{
+    "stable-x86_64-unknown-linux-gnu": {
+        "channel": "stable",
+        "date": None,
+        "host": "x86_64-unknown-linux-gnu",
+        "default": True,
+    },
+    "nightly-2026-01-01-x86_64-unknown-linux-gnu": {
+        "channel": "nightly",
+        "date": "2026-01-01",
+        "host": "x86_64-unknown-linux-gnu",
+        "default": False,
+    },
 }
 ```
 
