@@ -4973,7 +4973,7 @@ Source: https://docs.pyinfra.com/en/latest/operations/flatpak.html
 
 Manage flatpak packages. See https://www.flatpak.org/
 
-### `flatpak.packages(packages: 'str | list[str] | None' = None, remote: 'str | None' = None, present: 'bool' = True, user: 'bool' = False, purge: 'bool' = False)`
+### `flatpak.packages(packages: 'str | list[str] | None' = None, remote: 'str | None' = None, present: 'bool' = True, user: 'bool' = False, purge: 'bool' = False, system: 'bool' = False)`
 
 Install/remove a flatpak package
 
@@ -4982,6 +4982,7 @@ Install/remove a flatpak package
 + present: whether the package should be installed
 + user: use the current user's installation instead of Flatpak's default
 + purge: delete application data when removing and only applies when present=False
++ system: use the system-wide installation. Cannot be combined with user=True.
 
 **Examples:**
 
@@ -5006,6 +5007,14 @@ flatpak.packages(
     packages="org.videolan.VLC",
     remote="flathub",
     user=True,
+)
+
+# Install VLC system-wide from Flathub
+flatpak.packages(
+    name="Install VLC system-wide",
+    packages="org.videolan.VLC",
+    remote="flathub",
+    system=True,
 )
 
 # Install multiple flatpaks
@@ -9739,12 +9748,13 @@ Returns information for an installed flatpak package
 
 ### `flatpak.FlatpakPackages`
 
-    host.get_fact(FlatpakPackages, user, app)
+    host.get_fact(FlatpakPackages, user, app, system)
 
 Returns a list of installed flatpak packages:
 
 + user: use the current user's installation instead of Flatpak's default
 + app: only show applications without runtimes
++ system: use the system-wide installation. Cannot be combined with user=True.
 
 ```python
 [
