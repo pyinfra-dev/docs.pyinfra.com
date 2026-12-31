@@ -1255,6 +1255,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#uv-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>uv.sync</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#uv-tools" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1334,8 +1345,9 @@
     + install, remove or upgrade Python packages
     + install, remove or upgrade  'tools'
     + create or remove virtual environments (venv's)
+    + install the dependencies a project has locked
     + ensure the uv tool executable directory is on the PATH</p>
-<p>Facts used in these operations: <a href="../facts/files.html#files-File"><code>files.File</code></a>, <a href="../facts/pip.html#pip-PythonVersion"><code>pip.PythonVersion</code></a>, <a href="../facts/uv.html#uv-UvInstalledPythonsByVersion"><code>uv.UvInstalledPythonsByVersion</code></a>, <a href="../facts/uv.html#uv-UvPipPackages"><code>uv.UvPipPackages</code></a>, <a href="../facts/uv.html#uv-UvPythonVersion"><code>uv.UvPythonVersion</code></a>, <a href="../facts/uv.html#uv-UvShell"><code>uv.UvShell</code></a>, <a href="../facts/uv.html#uv-UvToolBinDir"><code>uv.UvToolBinDir</code></a>, <a href="../facts/uv.html#uv-UvToolShellConfigured"><code>uv.UvToolShellConfigured</code></a>, <a href="../facts/uv.html#uv-UvTools"><code>uv.UvTools</code></a>.</p>
+<p>Facts used in these operations: <a href="../facts/files.html#files-File"><code>files.File</code></a>, <a href="../facts/pip.html#pip-PythonVersion"><code>pip.PythonVersion</code></a>, <a href="../facts/uv.html#uv-UvInstalledPythonsByVersion"><code>uv.UvInstalledPythonsByVersion</code></a>, <a href="../facts/uv.html#uv-UvPipPackages"><code>uv.UvPipPackages</code></a>, <a href="../facts/uv.html#uv-UvProjectInSync"><code>uv.UvProjectInSync</code></a>, <a href="../facts/uv.html#uv-UvPythonVersion"><code>uv.UvPythonVersion</code></a>, <a href="../facts/uv.html#uv-UvShell"><code>uv.UvShell</code></a>, <a href="../facts/uv.html#uv-UvToolBinDir"><code>uv.UvToolBinDir</code></a>, <a href="../facts/uv.html#uv-UvToolShellConfigured"><code>uv.UvToolShellConfigured</code></a>, <a href="../facts/uv.html#uv-UvTools"><code>uv.UvTools</code></a>.</p>
 <h2 id="uv-packages"><code>uv.packages</code><a class="headerlink" href="#uv-packages" title="Permanent link">&para;</a></h2>
 <p>Install/remove/update Python packages using <code>uv pip</code></p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">packages</span><span class="p">(</span>
@@ -1396,16 +1408,80 @@
 <p class="admonition-title">Global arguments</p>
 <p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
 </div>
+<h2 id="uv-sync"><code>uv.sync</code><a class="headerlink" href="#uv-sync" title="Permanent link">&para;</a></h2>
+<p>Make a project's environment match its lockfile using <code>uv sync</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">sync</span><span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>         <span class="n">directory</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>         <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>         <span class="n">extras</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>         <span class="n">groups</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>         <span class="n">no_dev</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>         <span class="n">locked</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>         <span class="n">frozen</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>         <span class="n">python</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>         <span class="n">no_editable</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>         <span class="n">link_mode</span><span class="p">:</span> <span class="s2">"Literal['clone', 'copy', 'hardlink', 'symlink'] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>         <span class="n">compile_bytecode</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>         <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><strong>directory</strong>: project directory holding <code>pyproject.toml</code></li>
+<li><strong>extras</strong>: optional dependencies (extras) to include, one <code>--extra</code> each. Default None.</li>
+<li><strong>groups</strong>: dependency groups to include besides the default ones, one <code>--group</code> each.
+  Default None.</li>
+<li><strong>no_dev</strong>: leave out the <code>dev</code> dependency group. Default False.</li>
+<li><strong>locked</strong>: fail rather than update an outdated <code>uv.lock</code>. Default False.</li>
+<li><strong>frozen</strong>: install from <code>uv.lock</code> as it is, without checking it against
+  <code>pyproject.toml</code>. Default False.</li>
+<li><strong>python</strong>: Python interpreter to use for the environment. Defaults to not specified.</li>
+<li><strong>no_editable</strong>: install editable dependencies, the project and its workspace members
+  included, as regular packages. Default False.</li>
+<li><strong>link_mode</strong>: method to use when installing packages: clone, copy, hardlink or symlink.
+  Default is platform-dependent</li>
+<li><strong>compile_bytecode</strong>: compile the installed Python files to bytecode. Default False.</li>
+<li><strong>extra_args</strong>: an additional argument or list of arguments to <code>uv sync</code>. Default None.</li>
+</ul>
+<p>Note:
+    The sync is skipped when <code>uv sync --check</code>, given the same arguments, finds the
+    environment and <code>uv.lock</code> up to date - with <code>frozen</code>, the environment alone.
+    Pass <code>frozen</code> rather than setting <code>UV_FROZEN</code>: the check does not honour the
+    variable, so an outdated <code>uv.lock</code> would make the sync run every time. uv gained
+    <code>--check</code> in 0.6.10; older versions sync every time.</p>
+<p>Environment:
+    uv syncs exactly: it creates <code>.venv</code> in the project when missing, and removes
+    packages the lockfile and the chosen extras and groups do not ask for. To use an
+    environment elsewhere, pass <code>UV_PROJECT_ENVIRONMENT</code> through <code>_env</code>.</p>
+<p><strong>Examples:</strong></p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">sync</span><span class="p">(</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Install the app's locked dependencies"</span><span class="p">,</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">directory</span><span class="o">=</span><span class="s2">"/opt/app"</span><span class="p">,</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">locked</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">uv</span><span class="o">.</span><span class="n">sync</span><span class="p">(</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Install the app with its postgres extra, without the dev tools"</span><span class="p">,</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">directory</span><span class="o">=</span><span class="s2">"/opt/app"</span><span class="p">,</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">extras</span><span class="o">=</span><span class="s2">"postgres"</span><span class="p">,</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">no_dev</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="n">link_mode</span><span class="o">=</span><span class="s2">"hardlink"</span><span class="p">,</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Global arguments</p>
+<p>This operation also inherits all <a href="../arguments.html">global arguments</a>.</p>
+</div>
 <h2 id="uv-tools"><code>uv.tools</code><a class="headerlink" href="#uv-tools" title="Permanent link">&para;</a></h2>
 <p>Install/remove/update packages using <code>uv tool</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools</span><span class="p">(</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>         <span class="n">tools</span><span class="p">:</span> <span class="s1">'str | list[str]'</span><span class="p">,</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>         <span class="o">*</span><span class="p">,</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>         <span class="n">latest</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>         <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools</span><span class="p">(</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>         <span class="n">tools</span><span class="p">:</span> <span class="s1">'str | list[str]'</span><span class="p">,</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>         <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>         <span class="n">latest</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>         <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>tools</strong>: a package or list of packages to install as tools</li>
@@ -1417,11 +1493,11 @@
     Tool versions may be, but are not required to be, specified in the
     <code>usual manner</code>_: <code>&lt;pkg&gt;==&lt;version&gt;</code>.</p>
 <p><strong>Example:</strong></p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools</span><span class="p">(</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Install Pyinfra"</span><span class="p">,</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="s2">"pyinfra"</span><span class="p">],</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">present</span><span class="o">=</span><span class="kc">True</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools</span><span class="p">(</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Install Pyinfra"</span><span class="p">,</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="s2">"pyinfra"</span><span class="p">],</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">present</span><span class="o">=</span><span class="kc">True</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Global arguments</p>
@@ -1429,7 +1505,7 @@
 </div>
 <h2 id="uv-tools_update_shell"><code>uv.tools_update_shell</code><a class="headerlink" href="#uv-tools_update_shell" title="Permanent link">&para;</a></h2>
 <p>Ensure that the <code>uv</code> tool executable directory is on the <code>PATH</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools_update_shell</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools_update_shell</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Noops if <code>uv</code> cannot determine a shell it supports.</p>
 <div class="admonition note">
@@ -1438,9 +1514,9 @@
 </div>
 <h2 id="uv-tools_upgrade_all"><code>uv.tools_upgrade_all</code><a class="headerlink" href="#uv-tools_upgrade_all" title="Permanent link">&para;</a></h2>
 <p>Upgrade all <code>uv</code> tools.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools_upgrade_all</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">tools_upgrade_all</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>extra_args</strong>: zero or more additional arguments to <code>uv</code>. Default None.</li>
@@ -1451,20 +1527,20 @@
 </div>
 <h2 id="uv-venv"><code>uv.venv</code><a class="headerlink" href="#uv-venv" title="Permanent link">&para;</a></h2>
 <p>Add/remove a Python venv in the specified location.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">venv</span><span class="p">(</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>         <span class="n">path</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>         <span class="o">*</span><span class="p">,</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>         <span class="n">python</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>         <span class="n">allow_existing</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>         <span class="n">clear_existing</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>         <span class="n">link_mode</span><span class="p">:</span> <span class="s2">"Literal['clone', 'copy', 'hardlink', 'symlink'] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>         <span class="n">seed</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>         <span class="n">site_packages</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>         <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>         <span class="n">on_mismatch</span><span class="p">:</span> <span class="s2">"Literal['warn', 'recreate', 'ignore']"</span> <span class="o">=</span> <span class="s1">'warn'</span><span class="p">,</span>
-</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">venv</span><span class="p">(</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>         <span class="n">path</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>         <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>         <span class="n">present</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>         <span class="n">python</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>         <span class="n">allow_existing</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>         <span class="n">clear_existing</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>         <span class="n">link_mode</span><span class="p">:</span> <span class="s2">"Literal['clone', 'copy', 'hardlink', 'symlink'] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>         <span class="n">seed</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>         <span class="n">site_packages</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>         <span class="n">extra_args</span><span class="p">:</span> <span class="s1">'str | list[str] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>         <span class="n">on_mismatch</span><span class="p">:</span> <span class="s2">"Literal['warn', 'recreate', 'ignore']"</span> <span class="o">=</span> <span class="s1">'warn'</span><span class="p">,</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li><strong>path</strong>: where to create the venv</li>
@@ -1489,10 +1565,10 @@
     interpreter inside the venv, and <code>on_mismatch</code> decides what happens when they differ.
     Set <code>on_mismatch="ignore"</code> to skip both checks.</p>
 <p><strong>Example:</strong></p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">venv</span><span class="p">(</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Create a venv"</span><span class="p">,</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="n">path</span><span class="o">=</span><span class="s2">"/my/projects/useful-project/.venv"</span><span class="p">,</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">uv</span><span class="o">.</span><span class="n">venv</span><span class="p">(</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Create a venv"</span><span class="p">,</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="n">path</span><span class="o">=</span><span class="s2">"/my/projects/useful-project/.venv"</span><span class="p">,</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Global arguments</p>
