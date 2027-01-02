@@ -7823,6 +7823,10 @@ Manage snap packages. See https://snapcraft.io/
 
 Install/remove a snap package
 
+Installed snaps already tracking the requested channel are checked with
+`snap list` alone. Other installed snaps are checked with `snap info`
+before changing channels.
+
 + packages: List of packages
 + channel: tracking channel
 + classic: Use classic confinement
@@ -11952,6 +11956,20 @@ Returns information for an installed snap package
     "channel": "4.0/stable",
     "version": "4.0.9"
 }
+```
+
+
+### `snap.SnapPackageChannels`
+
+    host.get_fact(SnapPackageChannels)
+
+Returns the tracking channel of each installed snap from `snap list`.
+
+Like `SnapPackage`, this reports only the track and risk. A branch can
+be abbreviated in the listing. An unavailable channel is returned as `None`.
+
+```python
+{"core": "latest/stable", "lxd": "4.0/stable", "local": None}
 ```
 
 
