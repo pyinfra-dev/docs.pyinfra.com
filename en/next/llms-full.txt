@@ -5325,14 +5325,15 @@ git.config(
 ```
 
 
-### `git.repo(src: 'str', dest: 'str', branch: 'str | None' = None, pull: 'bool' = True, rebase: 'bool' = False, user: 'str | None' = None, group: 'str | None' = None, ssh_keyscan: 'bool' = False, update_submodules: 'bool' = False, recursive_submodules: 'bool' = False, depth: 'int | None' = None, *, fetch_tags: 'bool' = False, force: 'bool' = False)`
+### `git.repo(src: 'str', dest: 'str', branch: 'str | None' = None, pull: 'bool' = True, rebase: 'bool' = False, user: 'str | None' = None, group: 'str | None' = None, ssh_keyscan: 'bool' = False, update_submodules: 'bool' = False, recursive_submodules: 'bool' = False, depth: 'int | None' = None, *, fetch_tags: 'bool' = False, force: 'bool' = False, commit: 'str | None' = None)`
 
 Clone/pull git repositories.
 
 + src: the git source URL
 + dest: directory to clone to
 + branch: branch to pull/checkout
-+ pull: pull any changes for the branch; skipped when `branch` is a tag or commit
++ pull: pull any changes for the branch; skipped when `commit` is set or `branch`
+  is a tag or commit
 + rebase: when pulling, use `--rebase`
 + user: chown files to this user after
 + group: chown files to this group after
@@ -5346,6 +5347,9 @@ Clone/pull git repositories.
 + fetch_tags: Whether all tags should be fetched prior to attempting to
   check out the specified revision.
 + force: Execute `fetch`, `pull` and `checkout` commands with `--force`.
++ commit: commit SHA to pin the repository to, checked out as a detached `HEAD` and
+  never pulled; cannot be used together with `branch`. With `depth` this must be the
+  full SHA, and the remote must allow fetching a commit by its SHA.
 
 **Examples:**
 
@@ -5361,6 +5365,13 @@ git.repo(
     src="ssh://git@git.example.com:2222/org/repo.git",
     dest="/usr/local/src/repo",
     ssh_keyscan=True,
+)
+
+git.repo(
+    name="Clone repo pinned to a commit",
+    src="https://github.com/pyinfra-dev/pyinfra.git",
+    dest="/usr/local/src/pyinfra",
+    commit="33ca64af7b37f67217a0ca06ad7fa55f39af1796",
 )
 ```
 
